@@ -1,0 +1,19 @@
+{
+    "description":  "Turkiye jeolojisi icin mobil dijital ansiklopedi",
+    "short_name":  "Turkiye Jeolojisi",
+    "background_color":  "#07111f",
+    "icons":  [
+                  {
+                      "purpose":  "any maskable",
+                      "type":  "image/svg+xml",
+                      "sizes":  "any",
+                      "src":  "./icon.svg"
+                  }
+              ],
+    "orientation":  "portrait",
+    "theme_color":  "#07111f",
+    "display":  "standalone",
+    "name":  "Turkiye Jeolojisi Dijital Ansiklopedisi",
+    "scope":  "./",
+    "start_url":  "./index.html"
+}

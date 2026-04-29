@@ -1,0 +1,17 @@
+Turkiye Jeolojisi Dijital Ansiklopedisi - Mobile Web Paketi
+
+Bu klasor telefon uyumlu internet sayfasi/PWA paketi olarak hazirlandi.
+
+Dosyalar:
+- index.html: Uygulamanin mobil uyumlu ana dosyasi.
+- manifest.webmanifest: iOS/Android ana ekran bilgisi.
+- sw.js: Web sunucusunda offline onbellek destegi.
+- icon.svg: Uygulama simgesi.
+
+GitHub Pages icin:
+1. Bu klasordeki dosyalari bos bir public GitHub reposuna yukle.
+2. Settings > Pages bolumunde Deploy from a branch, main, /root sec.
+3. Cikan github.io linkini telefonda Safari ile ac.
+4. Paylas > Ana Ekrana Ekle yap.
+
+Not: Maden ve jeokimya uygulamalari bu toplu pakete dahil edilmedi.

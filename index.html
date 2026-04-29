@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Türkiye Jeolojisi Dijital Ansiklopedisi</title>
+<style>
+:root {
+  --bg:#031713; --bg2:#06241c; --panel:rgba(5,31,25,.86); --panel2:rgba(7,43,34,.92);
+  --line:rgba(167,243,208,.14); --line2:rgba(167,243,208,.24); --text:#eefdf7; --muted:#9bc8b8;
+  --cyan:#5eead4; --teal:#10b981; --gold:#f5c96b; --rose:#fb7185; --green:#a7f3d0;
+  --emerald:#10b981; --jade:#0f766e; --mint:#d1fae5; --copper:#d99a4e;
+  --shadow:0 24px 70px rgba(0,0,0,.34);
+  --r8:#6d5dfc; --r7:#2f86d8; --r6:#e34e78; --r5:#12a46f; --r4:#7e2f45; --r3:#d9902f; --r2:#bb3656; --r1:#9b602b;
+}
+*{box-sizing:border-box}
+*{scrollbar-color:rgba(16,185,129,.62) rgba(3,23,19,.42); scrollbar-width:thin}
+::-webkit-scrollbar{width:10px; height:10px}
+::-webkit-scrollbar-track{background:rgba(3,23,19,.42); border-radius:999px}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg, rgba(167,243,208,.72), rgba(16,185,129,.68)); border-radius:999px; border:2px solid rgba(3,23,19,.68)}
+html,body{min-height:100%; height:auto}
+body{margin:0; color:var(--text); font-family:Inter,Segoe UI,Arial,sans-serif; overflow:auto;
+ background:
+ radial-gradient(circle at 16% 18%, rgba(16,185,129,.13), transparent 22%),
+ radial-gradient(circle at 85% 10%, rgba(245,201,107,.08), transparent 18%),
+ radial-gradient(circle at 50% 100%, rgba(94,234,212,.08), transparent 30%),
+ linear-gradient(180deg,#031713,#06241c 60%, #04130f);
+}
+body::before{content:""; position:fixed; inset:0; pointer-events:none; background-image:linear-gradient(rgba(167,243,208,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(167,243,208,.035) 1px, transparent 1px); background-size:38px 38px; mask-image:radial-gradient(circle at center, black 30%, transparent 85%); opacity:.45}
+.hidden{display:none!important}
+button,input,select{font:inherit}
+.app{min-height:100%; height:auto; display:flex; flex-direction:column; gap:14px; padding:14px; position:relative; z-index:1}
+.glass{background:linear-gradient(180deg, rgba(5,31,25,.92), rgba(5,31,25,.80)); border:1px solid var(--line); box-shadow:var(--shadow); backdrop-filter:blur(14px); border-radius:24px; position:relative; overflow:hidden}
+.glass::before{content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(180deg, rgba(255,255,255,.04), transparent 24%); opacity:.9}
+.splash{position:fixed; inset:0; z-index:9999; display:flex; align-items:center; justify-content:center; background:radial-gradient(circle at center, #0b3026 0%, #031713 72%); transition:.55s ease}
+.splash.hide{opacity:0; visibility:hidden}
+.splash .aurora{position:absolute; inset:0; pointer-events:none; background:
+ radial-gradient(circle at 18% 28%, rgba(16,185,129,.22), transparent 20%),
+ radial-gradient(circle at 80% 22%, rgba(245,201,107,.12), transparent 18%),
+ radial-gradient(circle at 52% 80%, rgba(94,234,212,.14), transparent 22%); filter:blur(8px); animation:drift 14s ease-in-out infinite alternate}
+@keyframes drift{from{transform:scale(1) translate3d(0,0,0)}to{transform:scale(1.08) translate3d(1%,-1%,0)}}
+.splash-card{position:relative; width:min(900px,92vw); padding:58px 34px; text-align:center; border-radius:36px; background:linear-gradient(180deg, rgba(6,38,30,.78), rgba(6,38,30,.58)); border:1px solid rgba(167,243,208,.16); box-shadow:0 34px 120px rgba(0,0,0,.45)}
+.chip{display:inline-flex; align-items:center; gap:8px; padding:8px 14px; border-radius:999px; border:1px solid var(--line2); background:rgba(255,255,255,.05); color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.12em; font-weight:800}
+.splash h1{margin:18px 0 16px; font-size:clamp(2.1rem,5.4vw,4.5rem); line-height:1.03; font-weight:900; letter-spacing:.02em; background:linear-gradient(180deg,#fff,#d9eff5 70%, #b7d2db); -webkit-background-clip:text; background-clip:text; color:transparent}
+.splash p{max-width:760px; margin:0 auto 20px; color:#dcebf0; line-height:1.75; font-size:1.05rem}
+.splash .meta{display:inline-flex; padding:10px 16px; border-radius:999px; background:rgba(246,196,83,.08); border:1px solid rgba(246,196,83,.18); color:#ffe2a0; font-weight:800; margin-bottom:22px}
+.splash-highlights{display:flex; justify-content:center; flex-wrap:wrap; gap:10px; margin-bottom:26px}
+.primary{border:none; border-radius:18px; padding:16px 28px; min-width:240px; cursor:pointer; font-weight:900; color:#03221a; background:linear-gradient(135deg, var(--green), var(--emerald)); box-shadow:0 20px 40px rgba(16,185,129,.24)}
+.topbar{display:flex; justify-content:space-between; align-items:center; padding:18px 22px; gap:16px}
+.brand h1{margin:6px 0; font-size:clamp(1.1rem,2.2vw,1.7rem); font-weight:900}
+.brand .kicker{font-size:11px; color:var(--cyan); text-transform:uppercase; letter-spacing:.18em; font-weight:800}
+.brand p{margin:0; color:var(--muted)}
+.brand-meta{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px}
+.search{display:flex; align-items:center; gap:10px; min-width:min(480px,46vw); padding:0 14px; height:48px; border-radius:16px; border:1px solid var(--line); background:rgba(255,255,255,.04)}
+.search input{background:transparent; border:0; outline:none; color:var(--text); width:100%}
+.search:focus-within{border-color:rgba(16,185,129,.55); box-shadow:0 0 0 3px rgba(16,185,129,.13)}
+.workspace{flex:1; min-height:0; display:grid; grid-template-columns:1.4fr .82fr; gap:14px}
+.left,.right{min-height:0; display:flex; flex-direction:column; gap:14px}
+.panel-pad{padding:16px}
+.head{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px}
+.head .eyebrow{font-size:11px; color:var(--cyan); text-transform:uppercase; letter-spacing:.16em; font-weight:800}
+.head h2,.head h3{margin:4px 0 0; font-size:1.16rem}
+.badge{display:inline-flex; align-items:center; padding:8px 12px; border-radius:999px; background:rgba(16,185,129,.12); border:1px solid rgba(167,243,208,.22); color:#d1fae5; font-weight:800; font-size:12px; text-transform:uppercase; letter-spacing:.08em}
+.map-wrap{display:flex; flex-direction:column; min-height:0}
+.control-row{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:12px}
+.filter-panel{display:grid; grid-template-columns:1.1fr 1fr 1fr auto auto auto; gap:10px; margin:0 0 12px}
+.kpi-strip{display:grid; grid-template-columns:repeat(6,1fr); gap:10px; margin:0 0 12px}
+.selectbox,.tool-btn{border:1px solid var(--line); background:rgba(255,255,255,.04); color:var(--text); border-radius:14px; min-height:44px; padding:10px 12px}
+.selectbox{width:100%; outline:none}
+.selectbox option{background:#052018; color:#eefdf7}
+.tool-btn{cursor:pointer; font-weight:900; display:inline-flex; align-items:center; justify-content:center; gap:8px}
+.tool-btn.active{background:rgba(16,185,129,.16); border-color:rgba(167,243,208,.36)}
+.tool-btn:focus-visible,.selectbox:focus-visible{outline:3px solid rgba(167,243,208,.45); outline-offset:2px}
+.toggle,.mini-card{display:flex; align-items:center; justify-content:space-between; gap:10px; border:1px solid var(--line); background:rgba(255,255,255,.04); border-radius:18px; padding:12px 14px}
+.mini-button{width:100%; color:inherit; text-align:left; cursor:pointer}
+.mini-button.active{background:rgba(16,185,129,.15); border-color:rgba(167,243,208,.34)}
+.mini-button:focus-visible,.primary:focus-visible,.tab:focus-visible,.pill:focus-visible{outline:3px solid rgba(167,243,208,.45); outline-offset:2px}
+.toggle strong{display:block; font-size:.92rem} .toggle small{display:block; color:var(--muted); margin-top:4px}
+.switch{position:relative; width:48px; height:28px; flex:0 0 48px} .switch input{opacity:0; width:0; height:0}
+.switch span{position:absolute; inset:0; background:rgba(255,255,255,.12); border:1px solid var(--line2); border-radius:999px} .switch span:before{content:""; position:absolute; width:20px; height:20px; left:3px; top:3px; border-radius:50%; background:#fff; transition:.22s ease}
+.switch input:checked + span{background:rgba(16,185,129,.24); border-color:rgba(167,243,208,.50)} .switch input:checked + span:before{transform:translateX(19px); background:var(--green)}
+.map-stage{position:relative; flex:1; min-height:480px; border-radius:24px; overflow:hidden; border:1px solid var(--line); background:linear-gradient(180deg, #06241c, #0a3028)}
+.map-stage::before{content:""; position:absolute; inset:0; pointer-events:none; background:radial-gradient(circle at 50% 34%, transparent 0%, transparent 48%, rgba(0,0,0,.14) 100%); z-index:3}
+#mapSvg{position:absolute; inset:0; width:100%; height:100%; cursor:grab}
+#mapSvg.dragging{cursor:grabbing}
+.land{fill:#052018; stroke:#6ee7b7; stroke-width:2.6; filter:drop-shadow(0 16px 26px rgba(0,0,0,.5))}
+.sea-label{fill:rgba(209,250,229,.22); font-size:14px; font-weight:900; letter-spacing:.18em; text-transform:uppercase; pointer-events:none}
+.zone{stroke:rgba(255,255,255,.24); stroke-width:1.25; cursor:pointer; transition:.18s ease} .zone:hover{filter:brightness(1.18)} .zone.active{stroke:#fff; stroke-width:2.8; filter:drop-shadow(0 0 18px rgba(255,255,255,.25))}
+.zone.sea{fill-opacity:.26 !important; stroke-dasharray:5 5}
+.zone-label{font-size:18px; fill:#fff; font-weight:900; pointer-events:none; text-shadow:0 2px 4px rgba(0,0,0,.8)}
+.fault{fill:none; stroke:rgba(0,0,0,.72); stroke-width:4; opacity:.9; filter:drop-shadow(0 0 6px rgba(251,113,133,.6))} .faulttext{fill:#ffe1e4; font-size:12px; font-weight:800; letter-spacing:.08em}
+.mine{cursor:pointer} .mine.filtered-out{display:none} .mine-dot{fill:var(--gold); stroke:#fff; stroke-width:1.4; filter:drop-shadow(0 6px 8px rgba(0,0,0,.5))} .mine-ring{fill:none; stroke:rgba(246,196,83,.35); stroke-width:1.5; animation:pulse 2.6s infinite} .mine.active .mine-dot{fill:#fff; stroke:var(--gold); stroke-width:2} .mine-text{fill:#fff; font-size:10px; font-weight:800; opacity:0; transition:.2s ease; pointer-events:none} .mine:hover .mine-text,.mine.active .mine-text{opacity:1}
+@keyframes pulse{0%{r:4; opacity:.9}100%{r:16; opacity:0}}
+.heatspot{mix-blend-mode:screen; opacity:.85; transition:.25s ease} .heat-hidden .heatspot{opacity:0}
+.overlay{position:absolute; z-index:4; padding:14px 16px; border-radius:18px; border:1px solid var(--line); background:rgba(3,23,19,.78); backdrop-filter:blur(12px); box-shadow:0 16px 28px rgba(0,0,0,.22)}
+.ov-tl{top:14px; left:14px; max-width:290px} .ov-tr{top:14px; right:14px; display:grid; grid-template-columns:repeat(3,1fr); gap:10px; width:350px; background:transparent; border:none; padding:0; box-shadow:none} .ov-bl{left:14px; bottom:14px; max-width:270px}
+.stat{padding:14px; border-radius:18px; border:1px solid var(--line); background:rgba(7,18,24,.82)} .stat label{display:block; color:var(--muted); font-size:.73rem; text-transform:uppercase; letter-spacing:.12em; margin-bottom:4px} .stat strong{font-size:1.5rem; font-weight:900}
+.map-tools{right:14px; bottom:14px; display:flex; gap:8px; padding:8px; background:rgba(3,23,19,.68)}
+.map-tools .tool-btn{width:38px; height:38px; min-height:38px; padding:0; border-radius:12px}
+.map-note{margin-top:10px; color:var(--muted); font-size:.82rem; line-height:1.55}
+.tooltip{position:absolute; z-index:8; pointer-events:none; opacity:0; transform:translate(-50%,-120%); max-width:260px; padding:10px 12px; border-radius:14px; border:1px solid rgba(167,243,208,.24); background:rgba(3,23,19,.92); box-shadow:0 16px 30px rgba(0,0,0,.28); color:#eefdf7; transition:opacity .12s ease}
+.tooltip.show{opacity:1}
+.tooltip strong{display:block; margin-bottom:4px}
+.tooltip small{color:var(--muted); line-height:1.35}
+.legend-list{display:grid; gap:7px; margin-top:10px}
+.legend-row{display:flex; align-items:center; gap:8px; color:#dcefe7; font-size:.78rem; font-weight:800}
+.legend-swatch{width:12px; height:12px; border-radius:4px; border:1px solid rgba(255,255,255,.32); box-shadow:0 0 0 2px rgba(0,0,0,.12)}
+.timeline{padding:16px} .timeline-pills{display:grid; grid-template-columns:repeat(6,1fr); gap:8px; margin-top:12px} .pill{padding:12px; border-radius:14px; border:1px solid var(--line); background:rgba(255,255,255,.04); color:var(--muted); cursor:pointer; font-weight:800; text-align:center} .pill.active{background:rgba(16,185,129,.16); color:#fff; border-color:rgba(167,243,208,.34)}
+.section{padding:16px; min-height:0} .list{display:flex; flex-wrap:wrap; gap:10px; max-height:170px; overflow:auto} .result{width:100%; border:1px solid var(--line); background:rgba(255,255,255,.04); border-radius:16px; padding:12px 14px; cursor:pointer} .result strong{display:block; margin-bottom:4px} .result small{color:var(--muted); line-height:1.45}
+.tabs{display:grid; grid-template-columns:repeat(auto-fit,minmax(92px,1fr)); gap:8px; padding:4px; background:rgba(255,255,255,.03); border-radius:18px; margin-bottom:12px} .tab{border:0; padding:12px 8px; border-radius:14px; font-weight:900; color:var(--muted); background:transparent; cursor:pointer; min-width:0} .tab.active{background:rgba(16,185,129,.16); color:#fff}
+.tabpane{display:none; overflow:auto; min-height:0} .tabpane.active{display:block}
+.placeholder{padding:22px; border-radius:20px; background:linear-gradient(180deg, rgba(16,185,129,.14), rgba(255,255,255,.03)); border:1px solid rgba(167,243,208,.16)}
+.placeholder h2,.title{margin:0 0 10px; font-size:1.4rem}
+.subchips,.pills{display:flex; gap:8px; flex-wrap:wrap}
+.softchip{padding:8px 12px; border-radius:999px; border:1px solid var(--line); background:rgba(255,255,255,.05); font-weight:800; font-size:.78rem}
+.textbox{padding:16px 18px; border-radius:16px; border:1px solid var(--line); background:rgba(255,255,255,.04); color:#d8e9ef; line-height:1.72}
+.sectionheader{margin:18px 0 10px; padding:10px 14px; border-radius:12px; border-left:4px solid var(--emerald); background:linear-gradient(90deg, rgba(16,185,129,.14), transparent 75%); font-size:.78rem; text-transform:uppercase; letter-spacing:.14em; font-weight:900}
+.grid2{display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin:14px 0} .card{padding:14px; border-radius:16px; border:1px solid var(--line); background:rgba(255,255,255,.04)} .card.wide{grid-column:1/-1} .card label{display:block; color:var(--gold); font-size:.75rem; font-weight:800; text-transform:uppercase; letter-spacing:.14em; margin-bottom:6px}
+.company{text-align:center; padding:15px; border-radius:18px; border:1px solid var(--line); background:rgba(255,255,255,.04)} .company span{font-size:.75rem; color:var(--muted); text-transform:uppercase; letter-spacing:.12em} .company strong{display:block; margin-top:8px; font-size:1.9rem; color:var(--green); font-weight:900}
+.chart{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px} .mini{padding:14px; border-radius:18px; border:1px solid var(--line); background:rgba(255,255,255,.04)} .barwrap{height:10px; border-radius:999px; background:rgba(255,255,255,.08); overflow:hidden; margin-top:10px} .bar{height:100%; border-radius:999px; background:linear-gradient(90deg,var(--emerald),var(--gold))}
+.cross{height:250px; border-radius:18px; border:1px solid var(--line); background:#0a131b; overflow:hidden; position:relative; margin-bottom:12px}
+.cross-grid{display:grid; grid-template-columns:minmax(0,1.35fr) minmax(190px,.65fr); gap:12px; align-items:stretch}
+.drill-card{border:1px solid var(--line); border-radius:18px; padding:12px; background:rgba(255,255,255,.04)}
+.drill-card .sectionheader{margin:0 0 10px}
+.drill-log{height:250px; display:flex; flex-direction:column; overflow:hidden; border-radius:14px; border:1px solid var(--line); background:#051b16}
+.drill-layer{flex:0 0 var(--h); min-height:30px; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; color:#fff; background:linear-gradient(90deg, var(--c), rgba(0,0,0,.18)); border-bottom:1px solid rgba(0,0,0,.22); font-size:.78rem}
+.drill-layer:last-child{border-bottom:0}
+.drill-layer strong{font-size:.78rem}
+.drill-au{font-weight:900; color:#fff7cf; white-space:nowrap}
+.source-card{margin-top:12px; display:grid; gap:10px}
+.source-card .card{background:rgba(16,185,129,.06)}
+.report-actions{display:flex; flex-wrap:wrap; gap:10px; margin-top:12px}
+.compare-controls{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px}
+.compare-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:10px}
+.compare-card{border:1px solid var(--line); border-radius:18px; padding:14px; background:rgba(255,255,255,.04)}
+.compare-card h3{margin:0 0 10px}
+.metric{display:flex; justify-content:space-between; gap:10px; padding:9px 0; border-bottom:1px solid rgba(255,255,255,.08)}
+.metric:last-child{border-bottom:0}
+.dict-search{margin-bottom:12px}
+.dict-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:10px}
+.dict-card{border:1px solid var(--line); border-radius:16px; padding:14px; background:rgba(255,255,255,.04)}
+.dict-card strong{display:block; color:#d1fae5; margin-bottom:8px}
+.unit-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:10px}
+.unit-card{border:1px solid var(--line); border-radius:16px; padding:14px; background:rgba(255,255,255,.04); cursor:pointer; text-align:left; color:var(--text)}
+.unit-card:hover{border-color:rgba(167,243,208,.42); background:rgba(16,185,129,.10)}
+.unit-card strong{display:block; margin-bottom:6px}
+.unit-card small{display:block; color:var(--muted); line-height:1.45}
+.print-area{display:none}
+.strat{display:flex; flex-direction:column; border-radius:16px; overflow:hidden; border:1px solid var(--line)} .layer{padding:14px 16px; background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(0,0,0,.12)); border-bottom:1px solid rgba(0,0,0,.28)} .layer:last-child{border-bottom:0} .sage{font-weight:900; font-size:.75rem; text-transform:uppercase; letter-spacing:.12em; margin-bottom:4px} .unconf{padding:8px 10px; text-align:center; background:repeating-linear-gradient(45deg,#081118,#081118 8px,#0f1c26 8px,#0f1c26 16px); color:var(--rose); font-weight:900; font-size:.78rem; letter-spacing:.18em}
+.quizbox{padding:22px; border-radius:20px; border:1px solid var(--line); background:rgba(255,255,255,.04); text-align:center} .quizq{font-size:1.06rem; line-height:1.7; margin-bottom:16px} .feedback{margin-top:18px; padding:14px; border-radius:14px; border:1px solid var(--line); display:none} .feedback.ok{display:block; background:rgba(29,196,137,.14); border-color:rgba(29,196,137,.34)} .feedback.no{display:block; background:rgba(255,123,132,.12); border-color:rgba(255,123,132,.34)}
+/* cross section textures */
+.xs-rock-volcanic{position:absolute; inset:0; background:linear-gradient(135deg,#1e293b,#0f172a)} .xs-rock-limestone{position:absolute; inset:0; background:repeating-linear-gradient(0deg,#475569,#475569 15px,#334155 15px,#334155 30px)} .xs-rock-schist{position:absolute; inset:0; background:repeating-linear-gradient(15deg,#1e293b,#1e293b 4px,#0f172a 4px,#0f172a 8px)} .xs-rock-serp{position:absolute; inset:0; background:linear-gradient(45deg,#022c22,#064e3b)} .xs-rock-ignimbrite{position:absolute; inset:0; background:repeating-radial-gradient(circle,#334155,#334155 10px,#1e293b 10px,#1e293b 20px)} .xs-magma-body{position:absolute; background:radial-gradient(circle at bottom,#e11d48,#881337); border-radius:50% 50% 0 0; filter:blur(3px); box-shadow:0 -10px 40px rgba(225,29,72,.6)} .xs-skarn-zone{position:absolute; background:linear-gradient(90deg,#ea580c,#7c2d12); filter:blur(2px)} .xs-halo-potassic{position:absolute; background:radial-gradient(ellipse, rgba(245,158,11,.5) 0%, transparent 70%); filter:blur(10px); mix-blend-mode:screen} .xs-halo-phyllic{position:absolute; background:radial-gradient(ellipse, rgba(16,185,129,.3) 0%, transparent 70%); filter:blur(10px)} .xs-halo-propylitic{position:absolute; background:radial-gradient(ellipse, rgba(6,78,59,.6) 0%, transparent 70%); filter:blur(15px)} .xs-halo-argillic{position:absolute; background:radial-gradient(ellipse, rgba(200,200,200,.3) 0%, transparent 70%); filter:blur(10px)} .xs-vuggy-silica{position:absolute; background:repeating-radial-gradient(circle, rgba(251,191,36,.8), rgba(251,191,36,.8) 3px, rgba(180,83,9,.9) 5px); border-radius:40%} .xs-listvenite-zone{position:absolute; background:linear-gradient(90deg,#10b981,#fbbf24); opacity:.85; filter:blur(2px)} .xs-vein{position:absolute; background:#fbbf24; box-shadow:0 0 10px #f59e0b} .xs-breccia{position:absolute; background:repeating-linear-gradient(45deg, rgba(251,191,36,.5), rgba(251,191,36,.5) 5px, rgba(0,0,0,.5) 5px, rgba(0,0,0,.5) 10px); border:2px dashed #fbbf24} .xs-water-body{position:absolute; top:0; width:100%; background:linear-gradient(180deg, rgba(2,132,199,.6), rgba(30,58,138,.8)); border-bottom:2px solid #38bdf8} .xs-massive-sulfide{position:absolute; background:linear-gradient(to bottom,#fbbf24,#b45309); border-radius:50px 50px 10px 10px; box-shadow:0 0 20px #fbbf24} .xs-stringer-zone{position:absolute; background:repeating-linear-gradient(90deg,transparent,transparent 10px, rgba(251,191,36,.4) 10px, rgba(251,191,36,.4) 12px)} .xs-placer-gravel{position:absolute; background:radial-gradient(circle,#78350f,#451a03); border-top:3px solid #b45309} .xs-placer-gold{position:absolute; background:#fbbf24; filter:blur(1px); box-shadow:0 0 15px #fcd34d} .xs-fault-plane{position:absolute; background:rgba(255,255,255,.1); border-left:1px dashed rgba(255,255,255,.5)} .xs-label-box{position:absolute; font-size:9px; font-weight:800; color:#fff; background:rgba(0,0,0,.8); padding:4px 8px; border-radius:4px; border:1px solid rgba(255,255,255,.18); z-index:10; white-space:nowrap}
+@media (max-width:1200px){body{overflow:auto} .app{height:auto; min-height:100%} .workspace{grid-template-columns:1fr} .search{min-width:0} .topbar{flex-direction:column; align-items:stretch} }
+@media (max-width:900px){ .filter-panel{grid-template-columns:1fr 1fr 1fr} .kpi-strip{grid-template-columns:repeat(3,1fr)} .map-stage{min-height:430px} }
+@media (max-width:760px){ .control-row{grid-template-columns:1fr 1fr} .timeline-pills{grid-template-columns:1fr 1fr 1fr} .grid2,.chart,.cross-grid,.compare-controls,.compare-grid,.dict-grid,.unit-grid{grid-template-columns:1fr} .ov-tl{display:none} .ov-tr{grid-template-columns:repeat(2,1fr); width:190px} }
+@media (max-width:560px){ .control-row{grid-template-columns:1fr} .kpi-strip{grid-template-columns:repeat(2,1fr)} .timeline-pills{grid-template-columns:1fr 1fr} .splash-card{padding:42px 18px} }
+@media print{
+  body{background:#fff; color:#111; overflow:auto}
+  body *{visibility:hidden!important}
+  .print-area,.print-area *{visibility:visible!important}
+  .print-area{display:block; position:absolute; inset:0; padding:32px; color:#111; background:#fff}
+  .print-area h1{margin-top:0}
+  .print-area .metric{border-color:#ddd}
+}
+</style>
+<meta name="theme-color" content="#07111f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Turkiye Jeolojisi Dijital Ansiklopedisi">
+<link rel="manifest" href="manifest.webmanifest">
+
+<!-- Mobile Web Pack Layer -->
+<style id="mobile-web-pack-style">
+:root{--mwp-top:66px;--mwp-bottom:72px}
+.mwp-top,.mwp-bottom,.mwp-scrim{display:none}
+.mwp-top{
+  position:fixed;left:0;right:0;top:0;z-index:99990;
+  padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 10px;
+  background:linear-gradient(180deg,rgba(7,17,31,.96),rgba(7,17,31,.84));
+  border-bottom:1px solid rgba(255,255,255,.14);backdrop-filter:blur(18px);
+}
+.mwp-bar{display:flex;align-items:center;gap:10px}
+.mwp-btn{
+  width:42px;height:42px;border-radius:14px;border:1px solid rgba(120,200,255,.24);
+  background:rgba(120,200,255,.10);color:#fff;font-weight:900;display:grid;place-items:center
+}
+.mwp-title{min-width:0;flex:1;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+.mwp-title b{display:block;font-size:.98rem;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mwp-title span{display:block;font-size:.72rem;color:#b6c5d8;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mwp-bottom{
+  position:fixed;left:0;right:0;bottom:0;z-index:99990;
+  padding:8px 8px calc(env(safe-area-inset-bottom,0px) + 8px);
+  background:linear-gradient(0deg,rgba(7,17,31,.98),rgba(7,17,31,.88));
+  border-top:1px solid rgba(255,255,255,.14);backdrop-filter:blur(18px)
+}
+.mwp-bottom-inner{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.mwp-bottom button{
+  border:1px solid transparent;background:transparent;color:#b6c5d8;border-radius:14px;
+  padding:8px 4px;font-size:.72rem;font-weight:800;line-height:1.15
+}
+.mwp-bottom button b{display:block;font-size:.92rem;color:#fff;margin-bottom:2px}
+.mwp-bottom button.active{background:rgba(78,161,255,.15);border-color:rgba(78,161,255,.30);color:#fff}
+.mwp-scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99970}
+.mwp-scrim.show{display:block}
+.mwp-close{display:none}
+.mwp-install-note{
+  margin:12px 0;padding:12px 14px;border-radius:16px;
+  border:1px solid rgba(80,210,160,.25);background:rgba(80,210,160,.10);
+  color:inherit;font:500 .9rem/1.5 system-ui,-apple-system,Segoe UI,Arial,sans-serif
+}
+@media(max-width:760px){
+  html,body{max-width:100%;overflow-x:hidden}
+  body{padding-top:var(--mwp-top);padding-bottom:calc(env(safe-area-inset-bottom,0px) + var(--mwp-bottom))}
+  .mwp-top,.mwp-bottom{display:block}
+  main,.main,.content,.container,.app,.page,section{max-width:100%}
+  .sidebar,aside,.side-nav,.nav-panel{
+    position:fixed!important;z-index:99980!important;left:0!important;top:0!important;bottom:0!important;
+    width:min(88vw,360px)!important;height:100dvh!important;max-height:none!important;overflow:auto!important;
+    transform:translateX(-106%);transition:transform .25s ease;box-shadow:28px 0 80px rgba(0,0,0,.45)
+  }
+  body.mwp-menu-open .sidebar,body.mwp-menu-open aside,body.mwp-menu-open .side-nav,body.mwp-menu-open .nav-panel{transform:translateX(0)}
+  body.mwp-menu-open{overflow:hidden}
+  .mwp-close{display:grid;margin:calc(env(safe-area-inset-top,0px) + 10px) 12px 8px auto}
+  .hero,.header,.landing,.intro{border-radius:22px!important;padding:18px!important}
+  h1{font-size:clamp(1.55rem,8vw,2.35rem)!important;line-height:1.05!important}
+  h2{font-size:clamp(1.25rem,6vw,1.75rem)!important;line-height:1.12!important}
+  h3{font-size:1.05rem!important}
+  p,li,label,input,select,textarea,button{font-size:.92rem}
+  button,.btn,.button{min-height:40px}
+  .grid,.cards,.card-grid,.modules,.panel-grid,.dashboard-grid,.feature-grid,.stats,.metrics{
+    display:grid!important;grid-template-columns:1fr!important;gap:12px!important
+  }
+  .card,.panel,.tile,.module,.box{border-radius:18px!important;padding:14px!important;max-width:100%!important}
+  .tabs,.tabbar,.filters,.chips{
+    display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;gap:8px!important;
+    margin-left:-12px!important;margin-right:-12px!important;padding-left:12px!important;padding-right:12px!important;
+    -webkit-overflow-scrolling:touch
+  }
+  .tabs > *,.tabbar > *,.filters > *,.chips > *{flex:0 0 auto;max-width:78vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  form,.form,.form-grid,.input-grid{display:grid!important;grid-template-columns:1fr!important;gap:10px!important}
+  input,select,textarea{width:100%!important;max-width:100%!important}
+  table{display:block;max-width:100%;overflow-x:auto;white-space:nowrap}
+  canvas,svg,img,video{max-width:100%;height:auto}
+  .actions,.toolbar,.controls,.button-row{display:flex!important;overflow-x:auto;gap:8px!important;padding-bottom:4px}
+}
+</style>
+</head>
+<body>
+<div id="splash" class="splash">
+  <div class="aurora"></div>
+  <div class="splash-card">
+    <div class="chip">Türkiye Jeoloji Atlası</div>
+    <h1>TÜRKİYE JEOLOJİSİ<br>DİJİTAL ANSİKLOPEDİSİ</h1>
+    <p>Jeolojik birlikleri, altın yataklarını, jeodinamik evrimi ve ekonomik verileri tek bir rafine atlas deneyiminde bir araya getiren çevrimdışı çalışan etkileşimli uygulama.</p>
+    <div class="meta">Hazırlayan Faik Can Kahya · Hacettepe Üni. Jeoloji Müh.</div>
+    <div class="splash-highlights">
+      <span class="chip">Jeolojik Birlikler</span>
+      <span class="chip">Altın Yatakları</span>
+      <span class="chip">Zaman Evrimi</span>
+    </div>
+    <button id="startBtn" class="primary">Atlasa Başla</button>
+  </div>
+</div>
+
+<div class="app">
+  <header class="glass topbar">
+    <div class="brand">
+      <div class="kicker">İnteraktif Türkiye Jeoloji Atlası</div>
+      <h1>TÜRKİYE JEOLOJİSİ DİJİTAL ANSİKLOPEDİSİ</h1>
+      <p>Tek dosyada çalışan, doğrudan açılabilen çevrimdışı atlas deneyimi.</p>
+      <div class="brand-meta">
+        <span class="chip">8 Birlik</span>
+        <span class="chip">18 Altın Madeni</span>
+        <span class="chip">6 Zaman Etiketi</span>
+      </div>
+    </div>
+    <div class="search"><span>⌕</span><input id="searchInput" placeholder="Birlik, maden, şirket, yatak tipi veya dönem ara..."></div>
+  </header>
+
+  <div class="workspace">
+    <section class="left">
+      <div class="glass panel-pad map-wrap">
+        <div class="head">
+          <div><div class="eyebrow">Türkiye Jeoloji Atlası</div><h2>Türkiye Birlikleri · Çevrimdışı Atlas Haritası</h2></div>
+          <div class="badge">Doğrudan Açılır</div>
+        </div>
+        <div class="control-row">
+          <label class="toggle"><div><strong>Altın Yatakları</strong><small>Maden katmanı</small></div><span class="switch"><input id="toggleMines" type="checkbox" checked><span></span></span></label>
+          <label class="toggle"><div><strong>Jeokimya</strong><small>Isı haritası</small></div><span class="switch"><input id="toggleHeat" type="checkbox"><span></span></span></label>
+          <button id="showFavorites" class="mini-card mini-button" type="button"><div><strong style="display:block">Favoriler</strong><small id="favCount" style="color:var(--muted)">0 kayıt</small></div></button>
+          <div class="mini-card"><div><strong style="display:block">Durum</strong><small style="color:var(--muted)">Çevrimdışı çalışma modu</small></div></div>
+        </div>
+        <div class="filter-panel">
+          <select id="filterType" class="selectbox" aria-label="Yatak tipi filtresi">
+            <option value="">Tüm yatak tipleri</option>
+            <option value="porfiri">Porfiri</option>
+            <option value="epitermal">Epitermal</option>
+            <option value="vms">VMS</option>
+            <option value="skarn">Skarn</option>
+            <option value="plaser">Plaser</option>
+            <option value="listvenit">Listvenit</option>
+          </select>
+          <select id="filterStatus" class="selectbox" aria-label="Üretim durumu filtresi">
+            <option value="">Tüm durumlar</option>
+            <option value="aktif">Aktif üretim</option>
+            <option value="proje">Proje / geliştirme</option>
+          </select>
+          <select id="filterTenor" class="selectbox" aria-label="Tenör filtresi">
+            <option value="0">Tüm tenörler</option>
+            <option value="1">≥ 1 g/t Au</option>
+            <option value="2">≥ 2 g/t Au</option>
+            <option value="4">≥ 4 g/t Au</option>
+          </select>
+          <button id="toggleFaults" class="tool-btn active" type="button">Faylar</button>
+          <button id="toggleLabels" class="tool-btn active" type="button">Etiket</button>
+          <button id="clearFilters" class="tool-btn" type="button">Temizle</button>
+        </div>
+        <div class="kpi-strip">
+          <div class="stat"><label>Birlik</label><strong id="kpiBirlik">8</strong></div>
+          <div class="stat"><label>Maden</label><strong id="kpiMaden">18</strong></div>
+          <div class="stat"><label>Zaman</label><strong id="kpiZaman">6</strong></div>
+          <div class="stat"><label>Favori</label><strong id="kpiFav">0</strong></div>
+          <div class="stat"><label>Rezerv</label><strong id="kpiRezerv">0</strong></div>
+          <div class="stat"><label>Ort. Tenör</label><strong id="kpiTenor">0</strong></div>
+        </div>
+        <div id="mapStage" class="map-stage">
+          <div class="overlay ov-tl"><div style="font-weight:900;margin-bottom:8px">Lejant</div><div id="legendList" class="legend-list"></div></div>
+          <div class="overlay ov-bl"><div class="eyebrow">Aktif seçim</div><div style="font-weight:900; margin-top:6px" id="selectionName">Varsayılan görünüm</div><div style="color:var(--muted); margin-top:6px" id="selectionType">Durum</div></div>
+          <div class="overlay map-tools"><button id="zoomIn" class="tool-btn" type="button">+</button><button id="zoomOut" class="tool-btn" type="button">−</button><button id="zoomReset" class="tool-btn" type="button">⌂</button></div>
+          <div id="mapTooltip" class="tooltip"></div>
+          <svg id="mapSvg" viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="heatGrad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="rgba(255,123,132,.8)"/>
+                <stop offset="55%" stop-color="rgba(246,196,83,.45)"/>
+                <stop offset="100%" stop-color="rgba(29,196,137,0)"/>
+              </radialGradient>
+              <path id="turkeyShape" d="M84,178 C102,150 126,139 158,144 C185,121 238,111 302,112 C382,101 470,103 562,116 C650,113 742,117 828,132 C894,137 939,156 958,188 C979,223 965,258 928,284 C904,302 884,326 852,348 C812,378 765,397 708,407 C667,416 625,414 586,405 C548,417 505,413 470,388 C405,397 342,387 286,353 C244,328 199,337 154,305 C118,280 91,236 81,199 C77,189 77,183 84,178 Z"/>
+              <clipPath id="turkeyClip"><use href="#turkeyShape"/></clipPath>
+            </defs>
+            <text class="sea-label" x="440" y="82">KARADENİZ</text>
+            <text class="sea-label" x="180" y="382">AKDENİZ</text>
+            <use class="land" href="#turkeyShape"></use>
+            <g id="heatLayer" class="heat-hidden">
+              <circle class="heatspot" cx="165" cy="190" r="64" fill="url(#heatGrad)"></circle>
+              <circle class="heatspot" cx="290" cy="292" r="92" fill="url(#heatGrad)"></circle>
+              <circle class="heatspot" cx="562" cy="306" r="88" fill="url(#heatGrad)"></circle>
+              <circle class="heatspot" cx="812" cy="138" r="86" fill="url(#heatGrad)"></circle>
+            </g>
+            <g id="zones" clip-path="url(#turkeyClip)"></g>
+            <g id="faultLayer">
+              <path class="fault" d="M122,224 C252,206 418,199 604,194 C738,191 849,198 952,218"></path>
+              <text class="faulttext" x="706" y="184" transform="rotate(-2 706 184)">KAFZ</text>
+              <path class="fault" d="M633,391 C690,328 748,274 840,232 C882,211 920,208 958,219"></path>
+              <text class="faulttext" x="770" y="294" transform="rotate(-38 770 294)">DAFZ</text>
+              <path class="fault" d="M113,268 C178,286 246,293 319,286 C410,278 514,266 618,266"></path>
+              <text class="faulttext" x="244" y="276" transform="rotate(-4 244 276)">EGE GENİŞLEME</text>
+            </g>
+            <g id="mineLayer"></g>
+          </svg>
+        </div>
+        <div class="map-note">Not: Bu tek dosyalık harita, Türkiye şekli ve birlik kuşaklarını eğitim amaçlı sadeleştirilmiş SVG poligonlarla gösterir; ruhsat, imar veya resmi GIS sınırı yerine kullanılmamalıdır.</div>
+      </div>
+
+      <div class="glass timeline">
+        <div class="head"><div><div class="eyebrow">Jeodinamik Evrim</div><h3 id="timelineTitle">Günümüz (Tersiyer)</h3></div><div class="badge" id="timelineMeta">~66-0 my</div></div>
+        <div id="timelinePills" class="timeline-pills"></div>
+      </div>
+    </section>
+
+    <aside class="right">
+      <div class="glass section">
+        <div class="head"><div><div class="eyebrow">Kütüphane</div><h3>Hızlı Erişim</h3></div><div class="badge" id="resultCount">0 sonuç</div></div>
+        <div id="results" class="list"></div>
+      </div>
+      <div class="glass section" style="display:flex; flex-direction:column; min-height:0; flex:1">
+        <div class="tabs">
+          <button class="tab active" data-tab="ans">Bilgi Bankası</button>
+          <button class="tab" data-tab="kesit">Kesit</button>
+          <button class="tab" data-tab="eko">Ekonomi</button>
+          <button class="tab" data-tab="compare">Karşılaştır</button>
+          <button class="tab" data-tab="units">Birlikler</button>
+          <button class="tab" data-tab="dict">Sözlük</button>
+          <button class="tab" data-tab="quiz">Quiz</button>
+        </div>
+        <div id="tab-ans" class="tabpane active">
+          <div id="placeholder" class="placeholder"><h2>Jeoloji Kontrol Merkezi</h2><p>Haritadan bir <b>birlik</b> veya <b>altın madeni</b> seç. Sağdaki aramadan hızlı erişim yapabilir, zaman etiketlerinden dönem inceleyebilirsin.</p></div>
+          <div id="detail" class="hidden">
+            <div style="display:flex; justify-content:space-between; gap:12px; align-items:flex-start; margin-bottom:8px"><div><h2 id="title" class="title">Başlık</h2><div id="chips" class="subchips"></div></div><button id="favBtn" class="primary" style="min-width:auto; padding:12px 16px">★ Favori</button></div>
+            <div id="mineStats" class="grid2 hidden">
+              <div class="card"><label>Yatak Tipi</label><div id="m_tip"></div></div>
+              <div class="card"><label>Tektonik Ortam</label><div id="m_ortam"></div></div>
+              <div class="card"><label>Yan Kayaç</label><div id="m_yan"></div></div>
+              <div class="card"><label>Alterasyon</label><div id="m_alt"></div></div>
+              <div class="card wide"><label>Parajenez</label><div id="m_parajenez"></div></div>
+            </div>
+            <div class="sectionheader" id="mainHeader">Jeolojik Özellikler</div>
+            <div id="desc" class="textbox"></div>
+            <div id="subArea">
+              <div class="sectionheader">Alt Birlikler / İçerik</div>
+              <div id="subList" class="pills"></div>
+            </div>
+            <div id="stratArea">
+              <div class="sectionheader">Stratigrafik İstif</div>
+              <div id="stratBox" class="strat"></div>
+            </div>
+            <div id="sourceArea" class="source-card"></div>
+            <div class="report-actions"><button id="printReport" class="tool-btn" type="button">Bilgi Fişi Yazdır</button></div>
+          </div>
+          <div id="timeDetail" class="hidden">
+            <h2 id="timeName" class="title"></h2>
+            <div class="subchips"><span id="timeBadge" class="softchip"></span></div>
+            <div class="sectionheader">Dönem Özeti</div>
+            <div id="timeDesc" class="textbox"></div>
+            <div class="sectionheader">Önemli Kayıtlar</div>
+            <div id="timeStrat" class="strat"></div>
+          </div>
+        </div>
+        <div id="tab-kesit" class="tabpane">
+          <h2 class="title">Yapısal Kesit</h2>
+          <div id="crossPlaceholder" class="textbox">Bir altın madeni seçildiğinde burada 2D konsept kesit görünür.</div>
+          <div id="crossWrap" class="hidden">
+            <div class="cross-grid">
+              <div><div id="cross" class="cross"></div><div id="crossDesc" class="textbox"></div></div>
+              <div class="drill-card"><div class="sectionheader">Sondaj Logu</div><div id="drillLog" class="drill-log"></div></div>
+            </div>
+          </div>
+        </div>
+        <div id="tab-eko" class="tabpane">
+          <h2 class="title">Maden Ekonomisi</h2>
+          <div id="ecoPlaceholder" class="textbox">Bir altın madeni seçildiğinde şirket, rezerv, tenor ve mini karşılaştırma göstergeleri burada dolacaktır.</div>
+          <div id="ecoWrap" class="hidden">
+            <div class="company"><span>İşletmeci Şirket</span><strong id="ecoCompany"></strong></div>
+            <div class="grid2">
+              <div class="card"><label>Tahmini Rezerv</label><div id="ecoRes"></div></div>
+              <div class="card"><label>Ortalama Tenör</label><div id="ecoTen"></div></div>
+              <div class="card"><label>Üretim Durumu</label><div id="ecoDur"></div></div>
+              <div class="card"><label>İşletme Yöntemi</label><div id="ecoMethod"></div></div>
+            </div>
+            <div class="chart">
+              <div class="mini"><strong>Rezerv Karşılaştırması</strong><div class="barwrap"><div id="resBar" class="bar" style="width:0%"></div></div></div>
+              <div class="mini"><strong>Tenör Karşılaştırması</strong><div class="barwrap"><div id="tenBar" class="bar" style="width:0%"></div></div></div>
+            </div>
+          </div>
+        </div>
+        <div id="tab-compare" class="tabpane">
+          <h2 class="title">Maden Karşılaştırma</h2>
+          <div class="compare-controls">
+            <select id="compareA" class="selectbox"></select>
+            <select id="compareB" class="selectbox"></select>
+          </div>
+          <div id="compareBox" class="compare-grid"></div>
+        </div>
+        <div id="tab-units" class="tabpane">
+          <h2 class="title">Tektonik Birlik Rehberi</h2>
+          <div id="unitGuide" class="unit-grid"></div>
+        </div>
+        <div id="tab-dict" class="tabpane">
+          <h2 class="title">Jeoloji Sözlüğü</h2>
+          <div class="search dict-search"><span>⌕</span><input id="dictSearch" placeholder="Terim ara..."></div>
+          <div id="dictList" class="dict-grid"></div>
+        </div>
+        <div id="tab-quiz" class="tabpane">
+          <div class="quizbox">
+            <div class="chip" id="quizProgress">Soru 1 / 20</div>
+            <div id="quizQ" class="quizq" style="margin-top:16px">Soru yükleniyor...</div>
+            <div style="color:var(--cyan); font-weight:800; text-transform:uppercase; letter-spacing:.12em; font-size:.78rem">Haritadan doğru birliği seç.</div>
+            <div id="quizFeedback" class="feedback"></div>
+            <button id="nextQ" class="primary hidden" style="margin-top:16px; min-width:auto; padding:12px 18px">Sıradaki Soru</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div id="printArea" class="print-area"></div>
+
+<script>
+const dbMadenData = {
+            'm1': { isim: 'Kışladağ Altın Madeni', yatak: 'Porfiri Altın (Au)', ortam: 'Menderes Masifi / Alkalen Magmatizma', yan: 'Miyosen Yaşlı Latit Porfirler', alt: 'Potasik ve Fillik (Konsantrik)', parajenez: 'Pirit, Altın, Sfalerit, Galen, Kalkopirit, Molibdenit', aciklama: 'Avrupa\'nın en büyük altın madenlerinden biridir. Tersiyer yaşlı alkalen magmatizmaya bağlı gelişmiş, devasa tonajlı fakat düşük tenörlü dissemine altın yatağıdır.', sirket: 'Tüprag Metal Madencilik', rezerv: '10.5', tenor: '0.75', durum: 'Aktif Üretim', yontem: 'Açık Ocak & Yığın Liçi', 
+                    kesit_html: '<div class="xs-rock-volcanic"></div><div class="xs-halo-phyllic" style="width:300px; height:200px; bottom:-30px; left:calc(50% - 150px);"></div><div class="xs-halo-potassic" style="width:200px; height:130px; bottom:-20px; left:calc(50% - 100px);"></div><div class="xs-magma-body" style="width:140px; height:100px; bottom:-40px; left:calc(50% - 70px);"></div><div class="xs-label-box" style="top:20px; left:20px;">Latit Porfir</div><div class="xs-label-box" style="bottom:60px; left:calc(50% - 35px);">Porfiri</div><div class="xs-label-box" style="top:80px; left:calc(50% - 75px);">Potasik / Fillik Halo (Cevher Zonu)</div>', kesit_desc: 'Büyük bir magmatik sokulumun (porfiri) etrafında merkezden dışa doğru gelişen konsantrik alterasyon haleleri.', 
+                    drill: [{color:'#1e293b', h:'20%', au:0.1, label:'Oksitli'}, {color:'#10b981', h:'40%', au:0.8, label:'Fillik'}, {color:'#f59e0b', h:'40%', au:1.2, label:'Potasik (Porfiri)'}] },
+            'm2': { isim: 'Efemçukuru Altın Madeni', yatak: 'Düşük Sülfiditasyon Epitermal', ortam: 'İzmir-Ankara Zonu', yan: 'Kretase Yaşlı Şist ve Fillit', alt: 'Silisleşme, Kuvars-Rhodonit Damarları', parajenez: 'Kuvars, Rodonit, Pirit, Kalkopirit, Elektrum, Sfalerit, Galen', aciklama: 'Magmatik sıvılardan ziyade meteorik suların dolaşımıyla yüzeye yakın derinliklerde oluşmuş çok yüksek tenörlü epitermal damar sistemidir.', sirket: 'Tüprag Metal Madencilik', rezerv: '1.2', tenor: '6.50', durum: 'Aktif Üretim', yontem: 'Kapalı Ocak (Yeraltı)', 
+                    kesit_html: '<div class="xs-rock-schist"></div><div class="xs-fault-plane" style="left:40%; width:20px; height:120%; transform:rotate(12deg); top:-10%;"></div><div class="xs-vein" style="left:42%; width:8px; height:120%; transform:rotate(12deg); top:-10%;"></div><div class="xs-fault-plane" style="left:60%; width:15px; height:120%; transform:rotate(15deg); top:-10%;"></div><div class="xs-vein" style="left:62%; width:6px; height:120%; transform:rotate(15deg); top:-10%;"></div><div class="xs-label-box" style="top:30px; left:20px;">Şist/Fillit Temel</div><div class="xs-label-box" style="bottom:40px; left:50%;">Yüksek Tenörlü Kuvars-Rhodonit Damarları</div>', kesit_desc: 'Fay çatlaklarına dolan ve yüzeye yakın derinlikte soğuyan birbirine paralel, çok yüksek tenörlü dik kuvars damarları.',
+                    drill: [{color:'#1e293b', h:'45%', au:0.1, label:'Şist (Yan Kaya)'}, {color:'#fbbf24', h:'10%', au:8.5, label:'Kuvars Damarı'}, {color:'#1e293b', h:'45%', au:0.1, label:'Şist (Yan Kaya)'}] },
+            'm3': { isim: 'Çöpler (İliç) Altın Madeni', yatak: 'Epizonal / Porfiri / Skarn', ortam: 'Torid-Anatolid (Munzurlar)', yan: 'Permo-Triyas Kireçtaşları', alt: 'Mermerleşme, Kalsik Skarn', parajenez: 'Pirit, Arsenopirit, Kalkopirit, Manyetit, Kalkosin', aciklama: 'Kireçtaşlarını kesen magmatik sokulumlarla ilişkili karmaşık bir sistemdir. Hem porfiri hem de skarn alterasyonu görülür.', sirket: 'Anagold Madencilik (SSR Mining)', rezerv: '6.0', tenor: '1.50', durum: 'Aktif Üretim', yontem: 'Açık Ocak & Otoklav', 
+                    kesit_html: '<div class="xs-rock-limestone"></div><div class="xs-magma-body" style="width:160px; height:120px; bottom:-30px; left:10%;"></div><div class="xs-skarn-zone" style="width:60px; height:150px; bottom:0; left:calc(10% + 140px); transform:skewX(15deg);"></div><div class="xs-label-box" style="top:20px; left:60%;">Mermer</div><div class="xs-label-box" style="bottom:20px; left:5%;">Sokulum</div><div class="xs-label-box" style="top:100px; left:30%;">Skarn Kontakt Zonu</div>', kesit_desc: 'Sıcak magmanın kireçtaşı ile temas ettiği bölgede (kontakt zonu) kireçtaşının mermerleşerek yanması.',
+                    drill: [{color:'#475569', h:'30%', au:0.2, label:'Mermer'}, {color:'#ea580c', h:'40%', au:3.5, label:'Masif Skarn'}, {color:'#e11d48', h:'30%', au:0.8, label:'Diyorit'}] },
+            'm4': { isim: 'Lapseki Altın Madeni', yatak: 'Yüksek Sülfiditasyon Epitermal', ortam: 'Sakarya Birliği (Biga)', yan: 'Oligo-Miyosen Volkanitler', alt: 'İleri Arjilik (Alünit, Vuggy Silika)', parajenez: 'Pirit, Enargit, Kovellin, Altın, Gümüş Sülfotuzları', aciklama: 'Asidik magmatik akışkanların volkanik kayaçları şiddetle aşındırması sonucu oluşmuştur.', sirket: 'TÜMAD Madencilik', rezerv: '1.0', tenor: '1.20', durum: 'Aktif Üretim', yontem: 'Açık Ocak', 
+                    kesit_html: '<div class="xs-rock-volcanic"></div><div class="xs-halo-phyllic" style="top:10px; left:10%; width:80%; height:150px; border-radius:50px;"></div><div class="xs-vuggy-silica" style="top:40px; left:25%; width:50%; height:80px;"></div><div class="xs-label-box" style="bottom:20px; left:20px;">Andezitik Volkanitler</div><div class="xs-label-box" style="top:70px; left:35%;">Vuggy Silika (İleri Arjilik Çekirdek)</div>', kesit_desc: 'Aşırı asidik sıvıların volkanikleri eriterek süngerimsi bir yapı (vuggy silica) bıraktığı yatay zon.',
+                    drill: [{color:'#1e293b', h:'20%', au:0.1, label:'Tüf'}, {color:'#fbbf24', h:'50%', au:2.5, label:'Vuggy Silika'}, {color:'#10b981', h:'30%', au:0.5, label:'Killeşmiş Volkanik'}] },
+            'm5': { isim: 'Cerattepe (Artvin)', yatak: 'Kuroko Tipi VMS', ortam: 'Sakarya Birliği (Doğu Pontid)', yan: 'Geç Kretase Felsik Volkanikler', alt: 'Kloritleşme ve Serisitleşme', parajenez: 'Kalkopirit, Sfalerit, Galen, Pirit, Barit, Altın', aciklama: 'Okyanus tabanında asidik volkanizmaya bağlı gelişen, masif sülfit merceklerinden oluşan altın ve bakır zengini yataktır.', sirket: 'Eti Bakır (Cengiz Holding)', rezerv: '1.5', tenor: '4.00', durum: 'Aktif Üretim', yontem: 'Kapalı Ocak', 
+                    kesit_html: '<div class="xs-water-body"></div><div class="xs-rock-volcanic" style="top:30%;"></div><div class="xs-stringer-zone" style="left:45%; width:80px; height:70%; bottom:0;"></div><div class="xs-massive-sulfide" style="left:calc(45% - 20px); width:120px; height:40px; top:calc(30% - 30px);"></div><div class="xs-label-box" style="top:10px; left:10px;">Eski Deniz Suyu</div><div class="xs-label-box" style="top:calc(30% - 25px); left:65%;">Masif Sülfit Merceği</div>', kesit_desc: 'Eski deniz tabanında, volkanik bacalardan fışkıran metallerin aniden soğuyarak dipte oluşturduğu masif sülfit merceği.',
+                    drill: [{color:'#0284c7', h:'30%', au:0.0, label:'Su'}, {color:'#fbbf24', h:'20%', au:8.5, label:'Masif Sülfit'}, {color:'#1e293b', h:'50%', au:1.0, label:'Stringer (Dasit)'}] },
+            'm6': { isim: 'Kaymaz (Sivrihisar)', yatak: 'Listvenit Tipi Altın', ortam: 'İzmir-Ankara-Erzincan Sütur', yan: 'Okyanusal Serpantinitler', alt: 'Silis-Karbonat (Listvenitleşme)', parajenez: 'Kuvars, Karbonat, Pirit, Arsenopirit, Serbest Altın', aciklama: 'Tektonik hatlara yerleşen ultramafik kayaçların (serpantinit) hidrotermal sıvılarla yıkanarak silisleşmesi sonucu oluşur.', sirket: 'Koza Altın', rezerv: '0.5', tenor: '2.0', durum: 'Aktif Üretim', yontem: 'Açık Ocak', 
+                    kesit_html: '<div class="xs-rock-serp"></div><div class="xs-listvenite-zone" style="left:30%; width:100px; height:100%; transform:skewX(-15deg);"></div><div class="xs-fault-plane" style="left:35%; width:10px; height:100%; transform:skewX(-15deg);"></div><div class="xs-label-box" style="top:30px; left:20px;">Serpantinit</div><div class="xs-label-box" style="bottom:30px; left:45%;">Listvenit Zonu</div>', kesit_desc: 'Sütur zonundaki fay hatları boyunca serpantinitlerin şiddetli silisleşmesi (listvenit).',
+                    drill: [{color:'#064e3b', h:'30%', au:0.1, label:'Serpantinit'}, {color:'#10b981', h:'40%', au:3.0, label:'Listvenit (Silisli)'}, {color:'#064e3b', h:'30%', au:0.1, label:'Serpantinit'}] },
+            'm7': { isim: 'Ovacık Altın Madeni', yatak: 'Düşük Sülfiditasyon Epitermal', ortam: 'Sakarya / Menderes Sınırı', yan: 'Erken Miyosen Andezitler', alt: 'Kuvars-Adularia-Serisit', parajenez: 'Kuvars, Adularya, Pirit, Elektrum, Arjantit', aciklama: 'Türkiye\'de modern anlamda işletilmeye başlanan ilk büyük altın madenidir.', sirket: 'Koza Altın', rezerv: '1.0', tenor: '3.0', durum: 'Aktif Üretim', yontem: 'Açık / Kapalı Ocak', 
+                    kesit_html: '<div class="xs-rock-volcanic"></div><div class="xs-fault-plane" style="left:48%; width:30px; height:120%; transform:rotate(-15deg); top:-10%;"></div><div class="xs-vein" style="left:50%; width:12px; height:120%; transform:rotate(-15deg); top:-10%;"></div><div class="xs-label-box" style="top:20px; left:20px;">Andezitik Volkanikler</div><div class="xs-label-box" style="bottom:40px; left:55%;">Kuvars-Adularya Damarı</div>', kesit_desc: 'Andezitleri kesen düşük açılı, altın ve gümüş zengini kalın epitermal damar.',
+                    drill: [{color:'#1e293b', h:'40%', au:0.1, label:'Andezit'}, {color:'#fbbf24', h:'20%', au:5.5, label:'Kuvars Damarı'}, {color:'#1e293b', h:'40%', au:0.2, label:'Andezit'}] },
+            'm8': { isim: 'Sart (Manisa)', yatak: 'Plaser (İkincil) Altın', ortam: 'Menderes Gelişim Havzası', yan: 'Kuvaterner Alüvyon Çökelleri', alt: 'Yok (Mekanik Taşınma)', parajenez: 'Serbest Altın tanecikleri, Zirkon, Rutil', aciklama: 'Antik çağda Lidyalıların altın basmasına kaynaklık eden, akarsu birikimi (plaser) yataktır.', sirket: 'Pomza Export', rezerv: '0.1', tenor: '0.1', durum: 'Aktif Üretim', yontem: 'Alüvyal Yıkama', 
+                    kesit_html: '<div class="xs-rock-schist" style="top:60%; height:40%;"></div><div class="xs-placer-gravel" style="top:30%; height:30%; width:100%;"></div><div class="xs-placer-gold" style="top:58%; height:5px; width:100%;"></div><div class="xs-water-body" style="height:30%;"></div><div class="xs-label-box" style="top:10px; left:10px;">Akarsu Akışı</div><div class="xs-label-box" style="top:40%; left:10px;">Alüvyon (Çakıl/Kum)</div><div class="xs-label-box" style="top:65%; left:40%;">Şist Temel Üzerinde Plaser Altın</div>', kesit_desc: 'Metamorfik masiften kopan altın taneciklerinin akarsu yatağında mekanik olarak birikmesi.',
+                    drill: [{color:'#0284c7', h:'30%', au:0.0, label:'Su'}, {color:'#78350f', h:'20%', au:0.05, label:'Çakıl'}, {color:'#fbbf24', h:'10%', au:1.5, label:'Taban Plaser'}, {color:'#1e293b', h:'40%', au:0.0, label:'Şist Temel'}] },
+            'm9': { isim: 'Kızıltepe (Sındırgı)', yatak: 'Düşük Sülfiditasyon Epitermal', ortam: 'Sakarya Volkanik Kompleksi', yan: 'Miyosen İgnimbrit ve Tüfler', alt: 'Kuvars-Kalsit Damar Ağları', parajenez: 'Pirit, Kalkopirit, Elektrum, Ag Sülfo-tuzları', aciklama: 'Gümüş oranının altına göre çok daha yüksek olduğu damar tipi (vein) yataklardır.', sirket: 'Zenit Madencilik', rezerv: '0.4', tenor: '2.5', durum: 'Aktif Üretim', yontem: 'Açık Ocak', 
+                    kesit_html: '<div class="xs-rock-ignimbrite"></div><div class="xs-vein" style="left:30%; width:5px; height:120%; transform:rotate(20deg); top:-10%;"></div><div class="xs-vein" style="left:40%; width:4px; height:120%; transform:rotate(25deg); top:-10%;"></div><div class="xs-label-box" style="bottom:20px; left:20px;">İgnimbrit ve Tüf</div><div class="xs-label-box" style="top:30px; left:40%;">Çapraz Damar Ağları (Stockwork)</div>', kesit_desc: 'İgnimbritleri kesen ve gümüş (Ag) açısından çok zengin olan çapraz damar ağları.',
+                    drill: [{color:'#334155', h:'20%', au:0.1, label:'Tüf'}, {color:'#fbbf24', h:'10%', au:4.5, label:'Damar'}, {color:'#334155', h:'40%', au:0.2, label:'Tüf'}, {color:'#fbbf24', h:'10%', au:3.0, label:'Damar'}, {color:'#334155', h:'20%', au:0.1, label:'Tüf'}] },
+            'm10': { isim: 'Himmetdede (Kayseri)', yatak: 'Epitermal Altın', ortam: 'Kırşehir Masifi Sınırı', yan: 'Kretase Şist ve Mermerler', alt: 'Silisleşme ve İleri Killeşme', parajenez: 'Pirit, Markazit, Serbest Altın, Götit', aciklama: 'Metamorfik temelin kırık hatlarında gelişmiş geniş yüzeyli hidrotermal alterasyon zonlarında bulunur.', sirket: 'Koza Altın', rezerv: '0.6', tenor: '0.8', durum: 'Aktif Üretim', yontem: 'Açık Ocak', 
+                    kesit_html: '<div class="xs-rock-schist"></div><div class="xs-halo-argillic" style="bottom:0; left:10%; width:80%; height:120px;"></div><div class="xs-label-box" style="top:20px; left:20px;">Metamorfik Temel (Şist)</div><div class="xs-label-box" style="bottom:40px; left:30%;">Geniş Killeşmiş / Silisleşmiş Zonu</div>', kesit_desc: 'Metamorfik temelde faylanmaya bağlı gelişen geniş yüzeyli killeşme alanı.',
+                    drill: [{color:'#e2e8f0', h:'30%', au:0.2, label:'Oksit/Kil'}, {color:'#fbbf24', h:'40%', au:1.2, label:'Silisli Cevher'}, {color:'#1e293b', h:'30%', au:0.05, label:'Şist'}] },
+            'm11': { isim: 'Öksüt (Develi)', yatak: 'Yüksek Sülfiditasyon Epitermal', ortam: 'Torid-Anatolid Volkanikleri', yan: 'Pliyosen Andezit ve Breşler', alt: 'İleri Arjilik (Masif Silis ve Alünit)', parajenez: 'Pirit, Enargit, Luzunit, Altın, Bakır Sülfatlar', aciklama: 'Volkanik breş bacalarının asidik akışkanlarla tamamen silise dönüşmesi ile oluşmuş büyük bir yataktır.', sirket: 'Öksüt Madencilik (Centerra)', rezerv: '1.2', tenor: '1.1', durum: 'Aktif Üretim', yontem: 'Açık Ocak', 
+                    kesit_html: '<div class="xs-rock-volcanic"></div><div class="xs-fault-plane" style="left:35%; width:120px; height:100%; top:0; background:rgba(251,191,36,0.3); border-radius:50px 50px 0 0;"></div><div class="xs-vuggy-silica" style="left:40%; width:80px; height:90%; top:10%; border-radius:40px 40px 0 0;"></div><div class="xs-label-box" style="top:20px; left:10px;">Andezitik Yan Kayaç</div><div class="xs-label-box" style="top:50%; left:50%;">Volkanik Breş Bacası</div>', kesit_desc: 'Dikey bir volkanik bacanın asidik sularla yıkanarak silise dönüştüğü breş yatak modeli.',
+                    drill: [{color:'#1e293b', h:'20%', au:0.1, label:'Andezit'}, {color:'#fbbf24', h:'60%', au:2.1, label:'Breş Bacası'}, {color:'#1e293b', h:'20%', au:0.1, label:'Andezit'}] },
+            'm12': { isim: 'Altıntepe / Fatsa', yatak: 'Epitermal / VMS Geçişli', ortam: 'Sakarya Birliği (Doğu Pontid Yayı)', yan: 'Üst Kretase Felsik Volkanitler', alt: 'Arjilik ve Serisitik', parajenez: 'Pirit, Kalkopirit, Sfalerit, Galen, Altın, Gümüş', aciklama: 'Pontid yayı boyunca sığ denizel volkanizma süreçlerine bağlı, sülfürce zengin bir yataktır.', sirket: 'Bahar Madencilik', rezerv: '0.3', tenor: '2.2', durum: 'Aktif Üretim', yontem: 'Açık Ocak', 
+                    kesit_html: '<div class="xs-water-body" style="height:20%;"></div><div class="xs-rock-volcanic" style="top:20%; height:80%;"></div><div class="xs-stringer-zone" style="left:45%; width:60px; height:80%; bottom:0;"></div><div class="xs-massive-sulfide" style="bottom:65%; left:calc(45% - 10px); width:80px; height:25px;"></div><div class="xs-label-box" style="bottom:20px; left:10px;">Sığ Deniz Geçiş Zonu Modeli</div>', kesit_desc: 'Sığ denizel ortamda volkanik çökelim ve damar (stringer) sistemlerinin birleşimi.',
+                    drill: [{color:'#0284c7', h:'20%', au:0.0, label:'Su'}, {color:'#fbbf24', h:'20%', au:4.5, label:'Yarı-Masif'}, {color:'#1e293b', h:'60%', au:1.2, label:'Stringer Ağları'}] },
+            'm13': { isim: 'Mastra (Gümüşhane)', yatak: 'Düşük Sülfiditasyon Epitermal', ortam: 'Sakarya Birliği (Doğu Pontidler)', yan: 'Eosen Andezitik Volkanitler', alt: 'Propilitik (Klorit-Epidot) ve Kuvars', parajenez: 'Kuvars, Pirit, Sfalerit, Galen, Elektrum', aciklama: 'Kırık sistemlerine dolan altın ve gümüş zengini kalın kuvars damarlarından oluşur.', sirket: 'Koza Altın', rezerv: '0.4', tenor: '3.5', durum: 'Aktif Üretim', yontem: 'Açık / Kapalı Ocak', 
+                    kesit_html: '<div class="xs-rock-volcanic"></div><div class="xs-halo-propylitic" style="left:20%; width:60%; height:100%; bottom:0;"></div><div class="xs-vein" style="left:50%; width:10px; height:120%; transform:rotate(5deg); top:-10%;"></div><div class="xs-label-box" style="bottom:30px; left:20px;">Yeşil Propilitik Halo (Klorit/Epidot)</div><div class="xs-label-box" style="top:30px; left:55%;">Kuvars-Sülfit Ana Damarı</div>', kesit_desc: 'Andezitleri kesen kalın cevher damarları ve etrafındaki yeşilimsi (propilitik) alterasyon zonu.',
+                    drill: [{color:'#064e3b', h:'40%', au:0.2, label:'Propilitik Yan Kaya'}, {color:'#fbbf24', h:'20%', au:8.0, label:'Ana Damar'}, {color:'#064e3b', h:'40%', au:0.1, label:'Propilitik Yan Kaya'}] },
+            'm14': { isim: 'Hot Maden (Artvin)', yatak: 'Epitermal Geçişli VMS', ortam: 'Sakarya Birliği (Doğu Pontid)', yan: 'Geç Kretase Andezitik Breşler', alt: 'Klorit, Serisit, Masif Sülfit', parajenez: 'Pirit, Kalkopirit, Sfalerit, Serbest Altın, Barit', aciklama: 'Dünya çapında dikkat çeken, çok yüksek tenörlü altın ve bakır barındıran devasa bir sistemdir.', sirket: 'Lidya Madencilik', rezerv: '3.0', tenor: '8.0', durum: 'Geliştirme', yontem: 'Kapalı Ocak (Yeraltı)', 
+                    kesit_html: '<div class="xs-rock-volcanic"></div><div class="xs-fault-plane" style="left:45%; width:50px; height:100%;"></div><div class="xs-halo-potassic" style="left:30%; width:120px; bottom:20px; height:150px; background:#fbbf24; opacity:0.9; border-radius:50%;"></div><div class="xs-label-box" style="top:20px; left:20px;">Andezitik Breşler</div><div class="xs-label-box" style="bottom:40px; left:55%;">Ultra-Yüksek Tenörlü Masif Sülfit Borusu</div>', kesit_desc: 'Volkanik breşler içinde hapsolmuş devasa, çok yüksek tenörlü sülfit merceği.',
+                    drill: [{color:'#1e293b', h:'20%', au:0.5, label:'Breş'}, {color:'#fbbf24', h:'60%', au:15.0, label:'Masif Sülfit Borusu'}, {color:'#1e293b', h:'20%', au:0.2, label:'Breş'}] },
+            'm15': { isim: 'İvrindi Altın Madeni', yatak: 'Düşük Sülfiditasyon Epitermal', ortam: 'Sakarya Birliği (Biga)', yan: 'Miyosen Volkanikleri', alt: 'Kuvars-Kalsit ve Breşleşme', parajenez: 'Kuvars, Pirit, Markazit, Altın, Antimonit', aciklama: 'Biga yarımadasındaki yaygın volkanizmanın ürünü, damar ve breş dolgulu altın yatağı.', sirket: 'TÜMAD Madencilik', rezerv: '0.8', tenor: '1.40', durum: 'Aktif Üretim', yontem: 'Açık Ocak', 
+                    kesit_html: '<div class="xs-rock-volcanic"></div><div class="xs-fault-plane" style="left:30%; width:60px; height:120%; transform:rotate(-10deg); top:-10%; background:rgba(251,191,36,0.3); border-left:2px dashed #fbbf24; border-right:2px dashed #fbbf24;"></div><div class="xs-label-box" style="top:20px; left:20px;">Volkanik Yan Kayaç</div><div class="xs-label-box" style="bottom:40px; left:50%;">Breşleşmiş Fay Zonu (Cevher)</div>', kesit_desc: 'Fay hareketleriyle kırılmış (breşleşmiş) zonlara sıcak sıvıların dolması.',
+                    drill: [{color:'#1e293b', h:'30%', au:0.1, label:'Volkanik'}, {color:'#fbbf24', h:'40%', au:3.2, label:'Fay Breşi'}, {color:'#1e293b', h:'30%', au:0.1, label:'Volkanik'}] },
+            'm16': { isim: 'İnlice Altın Madeni', yatak: 'Epitermal Altın', ortam: 'Kırşehir Masifi / İç Anadolu', yan: 'Tersiyer Volkanikleri', alt: 'Silis Breşleri', parajenez: 'Pirit, Altın, Kuvars', aciklama: 'İç Anadolu\'daki volkanik komplekslerin içinde gelişmiş silisli breşlere bağlı küçük-orta ölçekli altın yatağı.', sirket: 'Demir Export', rezerv: '0.2', tenor: '1.1', durum: 'Aktif', yontem: 'Açık Ocak', 
+                    kesit_html: '<div class="xs-rock-volcanic"></div><div class="xs-breccia" style="left:40%; width:80px; height:100%;"></div><div class="xs-label-box" style="top:20px; left:10px;">Volkanitler</div><div class="xs-label-box" style="bottom:30px; left:50%;">Silisli Breş Bacası</div>', kesit_desc: 'Kırıklı yapılar boyunca asılı kalan silisli breşler.',
+                    drill: [{color:'#1e293b', h:'20%', au:0.1, label:'Yan Kaya'}, {color:'#fbbf24', h:'50%', au:2.1, label:'Silis Breşi'}, {color:'#1e293b', h:'30%', au:0.1, label:'Yan Kaya'}] },
+            'm17': { isim: 'Gediktepe (Balıkesir)', yatak: 'VMS / Epitermal Geçişli', ortam: 'Sakarya Birliği', yan: 'Şist ve Volkanitler', alt: 'Klorit, Skarn, Masif Sülfit', parajenez: 'Pirit, Sfalerit, Kalkopirit, Galen, Altın, Gümüş', aciklama: 'Polimetalik yapısıyla hem VMS hem de skarn özellikleri sergileyen devasa yatak.', sirket: 'Lidya Madencilik', rezerv: '1.5', tenor: '2.0', durum: 'Geliştirme', yontem: 'Açık Ocak', 
+                    kesit_html: '<div class="xs-rock-schist"></div><div class="xs-skarn-zone" style="left:30%; width:100px; height:150px; bottom:0;"></div><div class="xs-massive-sulfide" style="left:35%; width:60px; height:30px; bottom:130px;"></div><div class="xs-label-box" style="bottom:10px; left:10px;">Şist / Volkanik Temel</div><div class="xs-label-box" style="top:30px; left:50%;">Sülfit Mercekleri ve Skarn</div>', kesit_desc: 'Metamorfik kayaları kesen sülfitli mercek yapıları.',
+                    drill: [{color:'#334155', h:'20%', au:0.2, label:'Oksit'}, {color:'#fbbf24', h:'30%', au:4.5, label:'Masif Sülfit'}, {color:'#ea580c', h:'50%', au:0.8, label:'Skarn Zonu'}] },
+            'm18': { isim: 'Çoraklık (Balıkesir)', yatak: 'Düşük Sülfiditasyon Epitermal', ortam: 'Sakarya Birliği', yan: 'Volkanik Aglomera ve Tüfler', alt: 'Kuvars Damarları', parajenez: 'Pirit, Altın, Kuvars', aciklama: 'Biga Yarımadasındaki altın kuşağının doğu uzantısında yer alan damar tipi kuvars yatağı.', sirket: 'TÜMAD Madencilik', rezerv: '0.3', tenor: '1.5', durum: 'Araştırma', yontem: 'Açık Ocak', 
+                    kesit_html: '<div class="xs-rock-ignimbrite"></div><div class="xs-vein" style="left:50%; width:8px; height:100%;"></div><div class="xs-label-box" style="top:20px; left:10px;">Aglomera ve Tüfler</div><div class="xs-label-box" style="bottom:20px; left:55%;">İnce Kuvars Damarı</div>', kesit_desc: 'Tüfleri kesen ince fakat düzenli epitermal kuvars damarı.',
+                    drill: [{color:'#334155', h:'45%', au:0.1, label:'Tüf'}, {color:'#fbbf24', h:'10%', au:3.0, label:'Damar'}, {color:'#334155', h:'45%', au:0.1, label:'Tüf'}] }
+        };
+const dbBirliklerData = {
+            8: { isim: '8. Rodop-Istranca Kompozit Birliği', tip: 'Egzotik Kompozit Nap Sistemi', yas: 'Variskan - Tersiyer', aciklama: 'Trakya bölgesi. Doğu Balkanlar\'daki masiflerin Türkiye uzantısıdır.', strat: [{y: 'Geç Kretase', d: 'Yay Magmatizması'}, {u: 'OFİYOLİT YERLEŞİMİ'}, {y: 'Variskan', d: 'Gnays Temel'}] },
+            7: { isim: '7. İstanbul-Zonguldak Kompozit Birliği', tip: 'Pasif Kenar & Şelf', yas: 'Kadomiyen - Paleojen', aciklama: 'Batı Karadeniz\'in açılması ile güneye kaymıştır.', strat: [{y: 'Kretase', d: 'Fliş Çökelleri'}, {y: 'Karbonifer', d: 'Kozlu Kömürlü Molas'}] },
+            6: { isim: '6. İntra-Pontid Ofiyolit Kuşağı', tip: 'Sütur Zonu', yas: 'Malm - Geç Kretase', aciklama: 'KAFZ tarafından aşırı ezilen dar sütur.', strat: [{y: 'Geç Kretase', d: 'Arkotdağ Melanjı'}, {y: 'Malm', d: 'Toleyitik Yastık Bazaltlar'}] },
+            5: { isim: '5. Sakarya Kompozit Birliği', tip: 'Kıtasal Platform', yas: 'Variskan - Paleojen', aciklama: 'Kuzey Anadolu\'nun bel kemiğidir. Pontid Magmatik Yayını sırtında taşır.', strat: [{y: 'Üst Kretase', d: 'Pontid Yayı (Andezit/Dasit)'}, {y: 'Triyas', d: 'Karakaya Kompleksi'}, {y: 'Variskan', d: 'Kazdağ Masifi'}] },
+            4: { isim: '4. İzmir-Ankara-Erzincan Ofiyoliti', tip: 'Ana Okyanusal Sütur Zonu', yas: 'Triyas - Kretase', aciklama: 'Türkiye\'yi K-G bölen ana süturdur. 70 km derinlikte mavişist saptanmıştır.', strat: [{y: 'Üst Kretase', d: 'SSZ Ofiyoliti & Mavişist'}, {y: 'Triyas-Jura', d: 'MORB / OIB'}] },
+            3: { isim: '3. Torid-Anatolid Tektonik Birliği', tip: 'Gondvana Platformu', yas: 'Neoproterozoyik - Miyosen', aciklama: 'Anadolu merkezi. Kapanmalar sırasında ezilip çift yöne dalımlı nap sistemine dönüşmüştür.', strat: [{u: 'NAPLAŞMA'}, {y: 'Mezozoyik', d: 'Kalın Neritik Karbonatlar'}, {y: '545 my', d: 'Kuvars Porfir'}] },
+            2: { isim: '2. GD Anadolu Ofiyolit Kuşağı', tip: 'Yığışım Prizması', yas: 'Jura - Kretase', aciklama: 'Güney Sütur. Podiform kromit yönünden çok zengindir.', strat: [{y: 'Kretase', d: 'Kömürhan Ada Yayı'}, {y: 'Jura', d: 'Guleman SSZ Ofiyoliti'}] },
+            1: { isim: '1. Arap Levhası ve GD Anadolu Otoktonu', tip: 'Kıtasal Otokton', yas: 'Kambriyen - Miyosen', aciklama: 'Okyanus kapanınca Ön Ülke havzasına dönüşmüş otoktondur.', strat: [{y: 'Miyosen', d: 'Bindirme Kuşağı'}, {y: 'Orta Kambriyen', d: 'Çaltepe Kireçtaşı'}] }
+        };
+const dbZamanData = [
+            { isim: 'Prekambriyen (Kadomiyen)', zaman: '~545-500 my', ozet: 'Kristalen temelin oluşumu.', strat: [{y: '545 my', d: 'Torid Temeli'}] },
+            { isim: 'Paleozoyik (Variskan)', zaman: '~350-250 my', ozet: 'Pangea birleşmesi ve kömür havzaları.', strat: [{y: 'Karbonifer', d: 'Zonguldak Kömürü'}] },
+            { isim: 'Triyas (Riftleşme)', zaman: '~250-200 my', ozet: 'Neotetis okyanusunun açılması.', strat: [{y: 'Geç Triyas', d: 'Karakaya Mavişistleri'}] },
+            { isim: 'Jura-Kretase', zaman: '~200-100 my', ozet: 'Okyanus zirvesi ve kalın şelf kireçtaşları.', strat: [{y: 'Jura-Kretase', d: 'Platform Karbonatları'}] },
+            { isim: 'Geç Kretase', zaman: '~100-66 my', ozet: 'Kapanma, Pontid Yayı ve nap obdüksiyonları.', strat: [{y: 'Maastrihtiyen', d: 'Pontid Yayı'}, {u:'OBDÜKSİYON'}] },
+            { isim: 'Günümüz (Tersiyer)', zaman: '~66-0 my', ozet: 'Final kıta-kıta çarpışması.', strat: [{y: 'Paleojen', d: 'Alpin Metamorfizması'}] }
+        ];
+const baseQuizData = [
+            { q: "Dünyaca ünlü Karbonifer yaşlı kömür istiflerini (Kozlu Frm.) ve belirgin Kaledoniyen uyumsuzluğunu barındıran şelf birliği hangisidir?", ans: 7 },
+            { q: "70 km derinlik ve 20 Kb basınca tekabül eden Pik (Tepe) mavişist metamorfizmasının saptandığı ana okyanusal sütur zonu hangisidir?", ans: 4 },
+            { q: "Gondvana kökenli olduğu kesinleşen ve Ordoviziyen yaşlı Hirnansiyen buzul çökellerini barındıran devasa platform hangisidir?", ans: 3 },
+            { q: "Karakaya Kompleksine ait Nilüfer metabaziklerini barındıran ve Alpin evrede devasa Pontid Yayını taşıyan kompozit birlik hangisidir?", ans: 5 },
+            { q: "Dünyanın en kaliteli Podiform Kromit (Guleman) yataklarını barındıran ve Neotetis Güney Kolu'nu temsil eden yığışım prizması hangisidir?", ans: 2 },
+            { q: "Alt Kretase (125 my) yaşlı Denizgören Ofiyoliti'nin tektonik olarak yerleştiği egzotik Karadağ (Ezine) dilimini içeren birlik hangisidir?", ans: 8 },
+            { q: "Moezya platformundan kopup Batı Karadeniz'in riftleşmesiyle iki ana doğrultu atımlı fay boyunca güneye kayan birlik hangisidir?", ans: 7 },
+            { q: "Kazdağ, Uludağ, Söğüt ve Pulur masiflerini Variskan temeli olarak barındıran kıtasal kütle hangisidir?", ans: 5 },
+            { q: "Kapanma evresinde birden fazla dalma-batma zonu olduğunu kanıtlayan Kömürhan ve Yüksekova ada yayı komplekslerini barındıran sütur?", ans: 2 },
+            { q: "Ofiyolit yükü altında gömülerek şiddetli Alpin metamorfizması ve Eklojitler oluşturan Pütürge Masifi hangi otoktona aittir?", ans: 1 },
+            { q: "Sandıklı ve Anamur bölgelerindeki 545 my yaşlı zirkonlu kuvars porfirlerini Kadomiyen temeli olarak barındıran platform hangisidir?", ans: 3 },
+            { q: "Orta Kambriyen yaşlı Çaltepe Kireçtaşı litofasiyesini ve çok kalın Ordoviziyen silisiklastiklerini barındıran GD Anadolu otoktonu?", ans: 1 },
+            { q: "KAFZ tarafından inanılmaz derecede ezilmiş olan Arkotdağ ve Abant melanjlarını içeren dar okyanusal sütur?", ans: 6 },
+            { q: "Menderes Masifi ve Kütahya-Bolkardağ kuşağını metamorfik kenarı olarak barındıran çift yöne dalımlı nap sistemi hangisidir?", ans: 3 },
+            { q: "Doğu Karadeniz boyunca Kampaniyen yaşlı devasa Andezit ve Dasit volkanizmasının (Pontid Yayı) geliştiği birlik hangisidir?", ans: 5 },
+            { q: "Bornova, Ankara ve Sivas melanjlarını kapsayan, okyanus malzemesinin Torid platformu üzerine 300 km itildiği devasa sütur?", ans: 4 },
+            { q: "İçindeki toleyitik yastık lavların ve çörtlerin Geç Jura (Malm) yaşlı olduğu (MORB kanıtı), Bolu civarındaki melanjın birliği?", ans: 6 },
+            { q: "Trakya havzası altında yüzeylenen, 244 my yaşlı blastomilonitik Variskan granitleriyle kesilen egzotik nap sistemi?", ans: 8 },
+            { q: "Geç Kretase'de Ön Ülke (Foreland) havzasına dönüşen ve ofiyolit naplarını sırtlayan otokton levha hangisidir?", ans: 1 },
+            { q: "Türkiye'yi kuzey ve güney olarak ikiye bölen, Neotetis'in ana kuzey kolunu temsil eden İzmir-Ankara-Erzincan hattı hangisidir?", ans: 4 }
+        ];
+
+const zoneData = [
+  {id:8, name:'Rodop-Istranca', color:'var(--r8)', label:[132,165], d:'M83,172 C104,143 132,132 166,144 C190,151 203,164 206,183 C177,194 130,193 94,185 Z', note:'Trakya ve Istranca masifi kuşağı'},
+  {id:7, name:'İstanbul-Zonguldak', color:'var(--r7)', label:[360,137], d:'M190,132 C276,105 411,99 560,117 C541,142 485,155 392,157 C306,160 236,151 190,132 Z', note:'Batı Karadeniz şelf kuşağı'},
+  {id:6, name:'İntra-Pontid', color:'var(--r6)', sea:true, label:[500,182], d:'M168,174 C266,180 377,184 508,174 C605,166 704,148 782,150 C752,173 652,191 526,199 C390,207 266,200 164,186 Z', note:'Pontid içi sütur ve melanj kuşağı'},
+  {id:5, name:'Sakarya', color:'var(--r5)', label:[702,205], d:'M104,194 C177,207 260,221 364,218 C498,214 621,192 748,174 C835,164 919,166 957,192 C957,214 945,238 923,258 C798,242 676,237 546,245 C414,253 286,261 178,239 C136,231 113,213 104,194 Z', note:'Pontid magmatik yayı ve Sakarya kıtasal bloğu'},
+  {id:4, name:'İzmir-Ankara-Erzincan', color:'var(--r4)', sea:true, label:[540,260], d:'M84,226 C159,252 240,275 356,273 C492,270 614,260 742,250 C835,244 909,242 958,252 C925,276 856,292 740,302 C606,314 486,322 350,318 C231,315 146,286 88,254 Z', note:'Batıdan Erzincan’a uzanan ana kuzey Neotetis süturu'},
+  {id:3, name:'Torid-Anatolid', color:'var(--r3)', label:[398,348], d:'M96,253 C151,304 214,329 290,329 C372,328 455,309 582,303 C710,300 842,284 956,262 C950,285 924,307 886,322 C806,355 714,368 624,370 C548,372 493,388 430,397 C370,393 324,377 296,360 C250,333 203,342 156,310 C120,286 98,266 96,253 Z', note:'Menderes, Kırşehir, Toroslar ve Anatolid-Torid platform kuşağı'},
+  {id:2, name:'GD Anadolu Ofiyolit', color:'var(--r2)', sea:true, label:[756,363], d:'M584,367 C651,350 724,329 804,306 C868,288 924,270 958,260 C952,285 928,309 888,330 C810,370 722,397 628,404 C593,399 574,385 584,367 Z', note:'Bitlis-Zagros kenarı boyunca ofiyolit ve yığışım kuşağı'},
+  {id:1, name:'Arap Levhası', color:'var(--r1)', label:[782,398], d:'M626,403 C696,395 765,376 832,344 C870,326 905,309 934,296 C910,338 872,370 816,392 C754,416 684,420 626,408 Z', note:'Güneydoğu Anadolu otoktonu ve Arap platformu'}
+];
+const mineMap = {
+  m1:[236,286],m2:[154,303],m3:[713,230],m4:[154,160],m5:[892,129],m6:[354,230],m7:[145,236],m8:[183,289],m9:[188,225],m10:[546,276],m11:[563,319],m12:[656,124],m13:[750,138],m14:[878,138],m15:[156,198],m16:[484,335],m17:[176,191],m18:[168,181]
+};
+const mineNames = {m1:'Kışladağ',m2:'Efemçukuru',m3:'Çöpler',m4:'Lapseki',m5:'Cerattepe',m6:'Kaymaz',m7:'Ovacık',m8:'Sart',m9:'Kızıltepe',m10:'Himmetdede',m11:'Öksüt',m12:'Fatsa',m13:'Mastra',m14:'Hot Maden',m15:'İvrindi',m16:'İnlice',m17:'Gediktepe',m18:'Çoraklık'};
+
+const glossaryTerms = [
+  {t:'Ofiyolit', d:'Eski okyanusal kabuğun ve üst mantonun kıta üzerine tektonik olarak bindirilmiş kaya topluluğu.'},
+  {t:'Sütur zonu', d:'İki kıtasal bloğun veya okyanus-kıta sisteminin kapanma/çarpışma izini taşıyan tektonik kuşak.'},
+  {t:'Epitermal yatak', d:'Yüzeye yakın hidrotermal akışkanlarla oluşan, damar/breş kontrollü altın-gümüş sistemleri.'},
+  {t:'Porfiri', d:'Büyük hacimli, düşük-orta tenörlü, magmatik sokulum çevresinde gelişen saçınımlı cevherleşme tipi.'},
+  {t:'Skarn', d:'Karbonat kayaçlarla magmatik akışkanların temasında oluşan kalsilikat alterasyon ve cevherleşme sistemi.'},
+  {t:'VMS', d:'Volkanik ilişkili masif sülfit; eski deniz tabanı hidrotermal bacalarıyla ilişkili sülfit yatakları.'},
+  {t:'Listvenit', d:'Serpantinitlerin silis-karbonatça zengin hidrotermal dönüşümü; bazı sütur zonlarında altınla ilişkilidir.'},
+  {t:'Plaser', d:'Altın gibi ağır minerallerin akarsu/kıyı süreçleriyle mekanik olarak zenginleştiği ikincil yatak.'},
+  {t:'Alterasyon', d:'Kayaçların hidrotermal akışkanlarla mineralojik/kimyasal değişime uğraması.'},
+  {t:'Parajenez', d:'Bir cevherleşmede birlikte bulunan mineral topluluğu ve oluşum sırası ilişkisi.'}
+];
+
+const $=(s,c=document)=>c.querySelector(s); const $$=(s,c=document)=>[...c.querySelectorAll(s)];
+const FAVORITE_KEY='jeo_offline_favorites';
+function loadFavorites(){
+  try{
+    const parsed = JSON.parse(localStorage.getItem(FAVORITE_KEY)||'[]');
+    return Array.isArray(parsed) ? parsed : [];
+  }catch(e){ return []; }
+}
+function saveFavorites(){
+  try{ localStorage.setItem(FAVORITE_KEY, JSON.stringify(state.favorites)); }catch(e){}
+}
+function normalizeText(value){
+  return String(value||'').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i');
+}
+function escapeHtml(value){
+  return String(value ?? '').replace(/[&<>"']/g, ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+function softChip(value){ return `<span class="softchip">${escapeHtml(value)}</span>`; }
+const state={favorites:loadFavorites(), currentTab:'ans', currentType:null, currentKey:null, quizIndex:0, quizScore:0, quizStreak:0, quizBest:Number(localStorage.getItem('jeo_quiz_best')||0), quizData:[], quizLocked:false, showFavorites:false, filters:{type:'',status:'',tenor:0}, view:{x:0,y:0,w:1000,h:500}, dragging:null};
+const maxRez = Math.max(...Object.values(dbMadenData).map(x=>Number(x.rezerv)||0));
+const maxTen = Math.max(...Object.values(dbMadenData).map(x=>Number(x.tenor)||0));
+const totalRez = Object.values(dbMadenData).reduce((sum,x)=>sum+(Number(x.rezerv)||0),0);
+const avgTen = Object.values(dbMadenData).reduce((sum,x)=>sum+(Number(x.tenor)||0),0) / Object.keys(dbMadenData).length;
+
+function init(){
+  $('#startBtn').addEventListener('click', ()=>$('#splash').classList.add('hide'));
+  $('#toggleMines').addEventListener('change', ()=>$('#mineLayer').style.display = $('#toggleMines').checked ? '' : 'none');
+  $('#toggleHeat').addEventListener('change', ()=>$('#heatLayer').classList.toggle('heat-hidden', !$('#toggleHeat').checked));
+  $('#searchInput').addEventListener('input', renderResults);
+  $('#showFavorites').addEventListener('click', toggleFavoriteFilter);
+  $('#filterType').addEventListener('change', updateFilters);
+  $('#filterStatus').addEventListener('change', updateFilters);
+  $('#filterTenor').addEventListener('change', updateFilters);
+  $('#clearFilters').addEventListener('click', clearMineFilters);
+  $('#toggleFaults').addEventListener('click', toggleFaults);
+  $('#toggleLabels').addEventListener('click', toggleLabels);
+  $('#zoomIn').addEventListener('click', ()=>zoomMap(.82));
+  $('#zoomOut').addEventListener('click', ()=>zoomMap(1.18));
+  $('#zoomReset').addEventListener('click', resetMapView);
+  $('#printReport').addEventListener('click', printReport);
+  $('#compareA').addEventListener('change', renderCompare);
+  $('#compareB').addEventListener('change', renderCompare);
+  $('#dictSearch').addEventListener('input', renderGlossary);
+  bindMapPan();
+  $$('.tab').forEach(btn=>btn.addEventListener('click', ()=>switchTab(btn.dataset.tab)));
+  $('#favBtn').addEventListener('click', toggleFavorite);
+  $('#nextQ').addEventListener('click', nextQuestion);
+  renderZones(); renderMines(); renderLegend(); renderResults(); renderTimeline(); renderFavorites(); renderCompareOptions(); renderUnitGuide(); renderGlossary(); setMapView(); startQuiz();
+  $('#kpiBirlik').textContent = Object.keys(dbBirliklerData).length;
+  $('#kpiMaden').textContent = Object.keys(dbMadenData).length;
+  $('#kpiZaman').textContent = dbZamanData.length;
+  $('#kpiRezerv').textContent = totalRez.toFixed(1);
+  $('#kpiTenor').textContent = avgTen.toFixed(1);
+  updateFavKpi();
+  selectTime(dbZamanData.length-1);
+}
+
+function renderLegend(){
+  $('#legendList').innerHTML = zoneData.map(z=>`<div class="legend-row"><span class="legend-swatch" style="background:${escapeHtml(z.color)}"></span><span>${z.id}. ${escapeHtml(z.name)}</span></div>`).join('');
+}
+
+function renderZones(){
+  const host = $('#zones');
+  host.innerHTML = zoneData.map(z=>`<g class="zonewrap" data-id="${z.id}"><path class="zone ${z.sea?'sea':''}" id="zone-${z.id}" fill="${z.color}" fill-opacity="${z.sea?'.34':'.58'}" d="${z.d}"></path><text class="zone-label" x="${z.label[0]}" y="${z.label[1]}">${z.id}</text></g>`).join('');
+  $$('.zonewrap').forEach(el=>{
+    const z = zoneData.find(item=>String(item.id)===String(el.dataset.id));
+    el.addEventListener('mouseenter', e=>showTooltip(e, z.name, z.note));
+    el.addEventListener('mousemove', moveTooltip);
+    el.addEventListener('mouseleave', hideTooltip);
+    el.addEventListener('click', ()=>{
+    const id = Number(el.dataset.id);
+    if(state.currentTab==='quiz'){ quizCheck(id); return; }
+    selectBirlik(id);
+    });
+  });
+}
+function renderMines(){
+  const host = $('#mineLayer');
+  host.innerHTML = Object.entries(mineMap).map(([k,[x,y]])=>`<g class="mine ${minePassesFilters(k)?'':'filtered-out'}" id="mine-${k}" data-key="${k}" transform="translate(${x},${y})"><circle class="mine-ring" cx="0" cy="0" r="5"></circle><circle class="mine-dot" cx="0" cy="0" r="5"></circle><text class="mine-text" x="10" y="-6">${escapeHtml(mineNames[k])}</text></g>`).join('');
+  $$('.mine').forEach(el=>{
+    const m = dbMadenData[el.dataset.key];
+    el.addEventListener('mouseenter', e=>showTooltip(e, m.isim, `${m.yatak} · ${m.tenor} g/t Au · ${m.rezerv} Moz`));
+    el.addEventListener('mousemove', moveTooltip);
+    el.addEventListener('mouseleave', hideTooltip);
+    el.addEventListener('click', ()=>{
+    if(state.currentTab==='quiz') return;
+    selectMine(el.dataset.key);
+    });
+  });
+}
+function minePassesFilters(key){
+  const m = dbMadenData[key]; if(!m) return false;
+  const hay = normalizeText([m.yatak,m.durum,m.ortam].join(' '));
+  if(state.filters.type && !hay.includes(state.filters.type)) return false;
+  if(state.filters.status){
+    const status = normalizeText(m.durum);
+    if(state.filters.status==='aktif' && !status.includes('aktif')) return false;
+    if(state.filters.status==='proje' && !/(gelistirme|arastirma|proje)/.test(status)) return false;
+  }
+  if((Number(m.tenor)||0) < Number(state.filters.tenor||0)) return false;
+  return true;
+}
+function renderResults(){
+  const q = normalizeText($('#searchInput').value.trim());
+  const mineFilterActive = !!(state.filters.type || state.filters.status || Number(state.filters.tenor)>0);
+  let items=[];
+  for(const [k,v] of Object.entries(dbMadenData)){
+    const hay = normalizeText([v.isim,v.yatak,v.sirket,v.ortam,v.durum].join(' '));
+    if((!q || hay.includes(q)) && minePassesFilters(k) && (!state.showFavorites || state.favorites.includes(`maden:${k}`))) items.push({kind:'maden', key:k, title:v.isim, meta:v.yatak, sub:v.sirket});
+  }
+  if(!mineFilterActive) for(const [k,v] of Object.entries(dbBirliklerData)){
+    const hay = normalizeText([v.isim,v.tip,v.yas,v.aciklama].join(' '));
+    if((!q || hay.includes(q)) && (!state.showFavorites || state.favorites.includes(`birlik:${k}`))) items.push({kind:'birlik', key:k, title:v.isim, meta:v.tip, sub:v.yas});
+  }
+  if(!mineFilterActive) dbZamanData.forEach((v,i)=>{
+    const hay = normalizeText([v.isim,v.zaman,v.ozet].join(' '));
+    if((!q || hay.includes(q)) && (!state.showFavorites || state.favorites.includes(`zaman:${i}`))) items.push({kind:'zaman', key:i, title:v.isim, meta:'Zaman', sub:v.zaman});
+  });
+  $('#resultCount').textContent = `${items.length} ${state.showFavorites?'favori':'sonuç'}`;
+  $('#results').innerHTML = items.map(it=>`<div class="result" data-kind="${it.kind}" data-key="${it.key}"><strong>${escapeHtml(it.title)}</strong><small>${escapeHtml(it.meta)} · ${escapeHtml(it.sub)}</small></div>`).join('') || `<div class="textbox">${state.showFavorites?'Favori kaydı yok.':'Sonuç bulunamadı.'}</div>`;
+  $$('.result').forEach(el=>el.addEventListener('click', ()=>{ const k=el.dataset.key, kind=el.dataset.kind; if(kind==='maden') selectMine(k); else if(kind==='birlik') selectBirlik(Number(k)); else selectTime(Number(k)); }));
+}
+function renderTimeline(){
+  $('#timelinePills').innerHTML = dbZamanData.map((t,i)=>`<div class="pill" data-i="${i}">${escapeHtml(t.isim.split('(')[0].trim())}</div>`).join('');
+  $$('.pill').forEach(el=>el.addEventListener('click', ()=>selectTime(Number(el.dataset.i))));
+}
+function renderStrat(el, arr){ el.innerHTML = (arr||[]).map(item=>item.u ? `<div class="unconf">${escapeHtml(item.u)}</div>` : `<div class="layer"><div class="sage">${escapeHtml(item.y)}</div><div>${escapeHtml(item.d)}</div></div>`).join(''); }
+function clearActive(){ $$('.zone').forEach(z=>z.classList.remove('active')); $$('.mine').forEach(m=>m.classList.remove('active')); }
+function setSelection(type,name){ $('#selectionType').textContent = type; $('#selectionName').textContent = name; }
+function switchTab(name){ state.currentTab=name; $$('.tab').forEach(t=>t.classList.toggle('active', t.dataset.tab===name)); $$('.tabpane').forEach(p=>p.classList.toggle('active', p.id===`tab-${name}`)); if(name==='quiz' && (!state.quizData.length || state.quizIndex>=state.quizData.length)) startQuiz(); }
+
+function toggleFavoriteFilter(){
+  state.showFavorites = !state.showFavorites;
+  $('#showFavorites').classList.toggle('active', state.showFavorites);
+  renderResults();
+}
+
+function resetMinePanels(){
+  $('#crossPlaceholder').classList.remove('hidden'); $('#crossWrap').classList.add('hidden'); $('#cross').innerHTML=''; $('#crossDesc').textContent=''; $('#drillLog').innerHTML='';
+  $('#ecoPlaceholder').classList.remove('hidden'); $('#ecoWrap').classList.add('hidden'); $('#ecoCompany').textContent=''; $('#ecoRes').textContent=''; $('#ecoTen').textContent=''; $('#ecoDur').textContent=''; $('#ecoMethod').textContent=''; $('#resBar').style.width='0%'; $('#tenBar').style.width='0%';
+}
+
+function renderDrill(layers){
+  $('#drillLog').innerHTML = (layers||[]).map(layer=>{
+    const h = /^[\d.]+%$/.test(layer.h||'') ? layer.h : '20%';
+    const color = /^#[0-9a-f]{3,8}$/i.test(layer.color||'') ? layer.color : '#10b981';
+    return `<div class="drill-layer" style="--h:${h};--c:${color}"><strong>${escapeHtml(layer.label)}</strong><span class="drill-au">${Number(layer.au||0).toFixed(2)} g/t</span></div>`;
+  }).join('');
+}
+
+function updateFilters(){
+  state.filters.type = normalizeText($('#filterType').value);
+  state.filters.status = normalizeText($('#filterStatus').value);
+  state.filters.tenor = Number($('#filterTenor').value||0);
+  renderMines();
+  renderResults();
+}
+function clearMineFilters(){
+  $('#filterType').value=''; $('#filterStatus').value=''; $('#filterTenor').value='0';
+  updateFilters();
+}
+function toggleFaults(){
+  const active = $('#faultLayer').style.display === 'none';
+  $('#faultLayer').style.display = active ? '' : 'none';
+  $('#toggleFaults').classList.toggle('active', active);
+}
+function toggleLabels(){
+  const active = $$('.zone-label')[0]?.style.display === 'none';
+  $$('.zone-label,.mine-text,.sea-label').forEach(el=>el.style.display = active ? '' : 'none');
+  $('#toggleLabels').classList.toggle('active', active);
+}
+function showTooltip(e,title,body){
+  const tip=$('#mapTooltip');
+  tip.innerHTML = `<strong>${escapeHtml(title)}</strong><small>${escapeHtml(body||'')}</small>`;
+  tip.classList.add('show');
+  moveTooltip(e);
+}
+function moveTooltip(e){
+  const stage = $('#mapStage').getBoundingClientRect();
+  $('#mapTooltip').style.left = `${e.clientX-stage.left}px`;
+  $('#mapTooltip').style.top = `${e.clientY-stage.top}px`;
+}
+function hideTooltip(){ $('#mapTooltip').classList.remove('show'); }
+function setMapView(){ $('#mapSvg').setAttribute('viewBox', `${state.view.x} ${state.view.y} ${state.view.w} ${state.view.h}`); }
+function zoomMap(factor){
+  const nextW = Math.max(560, Math.min(1000, state.view.w*factor));
+  const nextH = nextW/2;
+  state.view.x += (state.view.w-nextW)/2;
+  state.view.y += (state.view.h-nextH)/2;
+  state.view.w = nextW; state.view.h = nextH;
+  clampMapView(); setMapView();
+}
+function resetMapView(){ state.view={x:0,y:0,w:1000,h:500}; setMapView(); }
+function clampMapView(){
+  state.view.x = Math.max(0, Math.min(1000-state.view.w, state.view.x));
+  state.view.y = Math.max(0, Math.min(500-state.view.h, state.view.y));
+}
+function bindMapPan(){
+  const svg=$('#mapSvg');
+  svg.addEventListener('pointerdown', e=>{ state.dragging={x:e.clientX,y:e.clientY,view:{...state.view}}; svg.classList.add('dragging'); });
+  window.addEventListener('pointermove', e=>{
+    if(!state.dragging) return;
+    const box=svg.getBoundingClientRect();
+    state.view.x = state.dragging.view.x - (e.clientX-state.dragging.x)*state.dragging.view.w/box.width;
+    state.view.y = state.dragging.view.y - (e.clientY-state.dragging.y)*state.dragging.view.h/box.height;
+    clampMapView(); setMapView();
+  });
+  window.addEventListener('pointerup', ()=>{ state.dragging=null; svg.classList.remove('dragging'); });
+}
+function renderSource(type, data){
+  const approx = type==='maden' ? 'Rezerv, tenör ve işletme bilgileri atlas içinde yaklaşık/öğretici değerler olarak tutulur.' : 'Birlik sınırları tek dosyalık SVG atlas için sadeleştirilmiş kuşak poligonlarıdır.';
+  $('#sourceArea').innerHTML = `<div class="sectionheader">Kaynakça / Güven</div><div class="grid2"><div class="card"><label>Veri Notu</label><div>${escapeHtml(approx)}</div></div><div class="card"><label>Güven Seviyesi</label><div>Eğitim ve ön inceleme: yüksek · resmi sınır/GIS: kullanılmamalı</div></div><div class="card wide"><label>Başvuru Mantığı</label><div>MTA jeoloji haritaları, Türkiye tektonik birlikleri literatürü ve yatak tipi sınıflamalarıyla uyumlu sadeleştirilmiş gösterim.</div></div></div>`;
+}
+function renderCompareOptions(){
+  const opts = Object.entries(dbMadenData).map(([k,m])=>`<option value="${k}">${escapeHtml(m.isim)}</option>`).join('');
+  $('#compareA').innerHTML = opts;
+  $('#compareB').innerHTML = opts;
+  $('#compareB').value = 'm14';
+  renderCompare();
+}
+function renderCompare(){
+  const keys=[$('#compareA').value,$('#compareB').value];
+  $('#compareBox').innerHTML = keys.map(k=>{
+    const m=dbMadenData[k]; if(!m) return '';
+    return `<div class="compare-card"><h3>${escapeHtml(m.isim)}</h3>
+      <div class="metric"><span>Yatak tipi</span><strong>${escapeHtml(m.yatak)}</strong></div>
+      <div class="metric"><span>Rezerv</span><strong>${escapeHtml(m.rezerv)} Moz</strong></div>
+      <div class="metric"><span>Tenör</span><strong>${escapeHtml(m.tenor)} g/t</strong></div>
+      <div class="metric"><span>Durum</span><strong>${escapeHtml(m.durum)}</strong></div>
+      <div class="metric"><span>Yöntem</span><strong>${escapeHtml(m.yontem)}</strong></div>
+      <div class="metric"><span>Şirket</span><strong>${escapeHtml(m.sirket)}</strong></div>
+    </div>`;
+  }).join('');
+}
+function renderUnitGuide(){
+  $('#unitGuide').innerHTML = zoneData.map(z=>{
+    const b = dbBirliklerData[z.id];
+    return `<button class="unit-card" type="button" data-id="${z.id}">
+      <strong>${escapeHtml(b.isim)}</strong>
+      <small>${escapeHtml(b.tip)} · ${escapeHtml(b.yas)}</small>
+      <small>${escapeHtml(z.note)}</small>
+    </button>`;
+  }).join('');
+  $$('.unit-card').forEach(card=>card.addEventListener('click', ()=>selectBirlik(Number(card.dataset.id))));
+}
+function renderGlossary(){
+  const q=normalizeText($('#dictSearch').value);
+  const list=glossaryTerms.filter(item=>!q || normalizeText(item.t+' '+item.d).includes(q));
+  $('#dictList').innerHTML = list.map(item=>`<div class="dict-card"><strong>${escapeHtml(item.t)}</strong><div>${escapeHtml(item.d)}</div></div>`).join('') || '<div class="textbox">Terim bulunamadı.</div>';
+}
+function activeRecord(){
+  if(state.currentType==='maden') return dbMadenData[state.currentKey];
+  if(state.currentType==='birlik') return dbBirliklerData[state.currentKey];
+  if(state.currentType==='zaman') return dbZamanData[Number(state.currentKey)];
+  return null;
+}
+function printReport(){
+  const r=activeRecord(); if(!r) return;
+  const title = r.isim || 'Atlas kaydı';
+  const rows = state.currentType==='maden'
+    ? [['Yatak tipi',r.yatak],['Ortam',r.ortam],['Yan kayaç',r.yan],['Alterasyon',r.alt],['Parajenez',r.parajenez],['Rezerv',`${r.rezerv} Moz Au`],['Tenör',`${r.tenor} g/t Au`],['Şirket',r.sirket]]
+    : [['Tip',r.tip||'Zaman kaydı'],['Yaş/Zaman',r.yas||r.zaman||''],['Özet',r.aciklama||r.ozet||'']];
+  $('#printArea').innerHTML = `<h1>${escapeHtml(title)}</h1><p>${escapeHtml(r.aciklama||r.ozet||'')}</p>${rows.map(([a,b])=>`<div class="metric"><span>${escapeHtml(a)}</span><strong>${escapeHtml(b)}</strong></div>`).join('')}<p style="margin-top:24px">Türkiye Jeolojisi Dijital Ansiklopedisi · Eğitim amaçlı atlas çıktısı</p>`;
+  window.print();
+}
+
+function selectBirlik(key){
+  const v = dbBirliklerData[key]; if(!v) return;
+  state.currentType='birlik'; state.currentKey=String(key); clearActive(); $(`#zone-${key}`).classList.add('active');
+  $('#placeholder').classList.add('hidden'); $('#timeDetail').classList.add('hidden'); $('#detail').classList.remove('hidden'); $('#mineStats').classList.add('hidden');
+  $('#title').textContent=v.isim; $('#chips').innerHTML=softChip(v.tip)+softChip(v.yas);
+  $('#mainHeader').textContent='Jeolojik Özellikler'; $('#desc').textContent=v.aciklama; $('#subArea').classList.add('hidden'); $('#stratArea').classList.remove('hidden'); renderStrat($('#stratBox'), v.strat||[]);
+  renderSource('birlik', v);
+  resetMinePanels(); setSelection('Birlik', v.isim); switchTab('ans'); syncFavBtn();
+}
+function selectMine(key){
+  const m = dbMadenData[key]; if(!m) return;
+  state.currentType='maden'; state.currentKey=key; clearActive(); $(`#mine-${key}`).classList.add('active');
+  $('#placeholder').classList.add('hidden'); $('#timeDetail').classList.add('hidden'); $('#detail').classList.remove('hidden'); $('#mineStats').classList.remove('hidden');
+  $('#title').textContent=m.isim; $('#chips').innerHTML=softChip(m.yatak)+softChip(m.durum);
+  $('#m_tip').textContent=m.yatak; $('#m_ortam').textContent=m.ortam; $('#m_yan').textContent=m.yan; $('#m_alt').textContent=m.alt; $('#m_parajenez').textContent=m.parajenez;
+  $('#mainHeader').textContent='Cevherleşme Özeti'; $('#desc').textContent=m.aciklama; $('#subArea').classList.add('hidden'); $('#stratArea').classList.add('hidden');
+  $('#crossPlaceholder').classList.add('hidden'); $('#crossWrap').classList.remove('hidden'); $('#cross').innerHTML=m.kesit_html||''; $('#crossDesc').textContent=m.kesit_desc||'';
+  renderDrill(m.drill||[]);
+  $('#ecoPlaceholder').classList.add('hidden'); $('#ecoWrap').classList.remove('hidden'); $('#ecoCompany').textContent=m.sirket; $('#ecoRes').textContent=m.rezerv+' Moz Au'; $('#ecoTen').textContent=m.tenor+' g/t Au'; $('#ecoDur').textContent=m.durum; $('#ecoMethod').textContent=m.yontem; $('#resBar').style.width=((Number(m.rezerv)||0)/maxRez*100).toFixed(1)+'%'; $('#tenBar').style.width=((Number(m.tenor)||0)/maxTen*100).toFixed(1)+'%';
+  renderSource('maden', m);
+  setSelection('Altın Madeni', m.isim); if(state.currentTab==='quiz') switchTab('ans'); syncFavBtn();
+}
+function selectTime(i){
+  const t = dbZamanData[i]; if(!t) return;
+  clearActive(); state.currentType='zaman'; state.currentKey=String(i); $$('.pill').forEach((p,idx)=>p.classList.toggle('active', idx===i));
+  $('#timelineTitle').textContent=t.isim; $('#timelineMeta').textContent=t.zaman;
+  $('#placeholder').classList.add('hidden'); $('#detail').classList.add('hidden'); $('#timeDetail').classList.remove('hidden');
+  $('#timeName').textContent=t.isim; $('#timeBadge').textContent=t.zaman; $('#timeDesc').textContent=t.ozet; renderStrat($('#timeStrat'), t.strat||[]);
+  $('#sourceArea').innerHTML='';
+  resetMinePanels(); setSelection('Zaman', t.isim); switchTab('ans'); syncFavBtn();
+}
+function renderFavorites(){ $('#favCount').textContent = `${state.favorites.length} kayıt`; $('#showFavorites').classList.toggle('active', state.showFavorites); updateFavKpi(); }
+function updateFavKpi(){ $('#kpiFav').textContent = state.favorites.length; }
+function syncFavBtn(){ if(!state.currentKey) return; const id=`${state.currentType}:${state.currentKey}`; $('#favBtn').textContent = state.favorites.includes(id) ? '★ Favoriden Çıkar' : '★ Favori'; }
+function toggleFavorite(){ if(!state.currentKey || !state.currentType) return; const id=`${state.currentType}:${state.currentKey}`; const ix=state.favorites.indexOf(id); if(ix>=0) state.favorites.splice(ix,1); else state.favorites.unshift(id); saveFavorites(); renderFavorites(); renderResults(); syncFavBtn(); }
+function startQuiz(){ state.quizData = [...baseQuizData].sort(()=>Math.random()-.5); state.quizIndex=0; state.quizScore=0; state.quizStreak=0; state.quizLocked=false; loadQuestion(); }
+function loadQuestion(){ const q=state.quizData[state.quizIndex]; if(!q) return; state.quizLocked=false; clearActive(); $('#quizProgress').textContent=`Soru ${state.quizIndex+1} / ${state.quizData.length} · Seri ${state.quizStreak} · Rekor ${state.quizBest}`; $('#quizQ').textContent=q.q; $('#quizFeedback').className='feedback'; $('#quizFeedback').textContent=''; $('#nextQ').textContent='Sıradaki Soru'; $('#nextQ').classList.add('hidden'); }
+function nextQuestion(){ if(state.quizIndex>=state.quizData.length){ startQuiz(); return; } state.quizIndex++; if(state.quizIndex>=state.quizData.length){ if(state.quizScore>state.quizBest){ state.quizBest=state.quizScore; localStorage.setItem('jeo_quiz_best', String(state.quizBest)); } $('#quizProgress').textContent='Quiz Tamamlandı'; $('#quizQ').textContent=`Skorun: ${state.quizScore} / ${state.quizData.length} · En iyi skor: ${state.quizBest}`; $('#quizFeedback').className='feedback ok'; $('#quizFeedback').textContent='Haritayı kullanarak tekrar çözebilirsin.'; $('#nextQ').textContent='Yeniden Başla'; $('#nextQ').classList.remove('hidden'); state.quizLocked=true; return; } loadQuestion(); }
+function quizCheck(zoneId){ const q=state.quizData[state.quizIndex]; if(!q || state.quizLocked) return; state.quizLocked=true; clearActive(); const selected=$(`#zone-${zoneId}`); if(selected) selected.classList.add('active'); const ok = Number(zoneId)===Number(q.ans); const fb=$('#quizFeedback'); fb.className='feedback '+(ok?'ok':'no'); fb.textContent = ok ? 'Doğru seçim. Seri büyüyor.' : 'Yanlış. Doğru cevap: ' + dbBirliklerData[q.ans].isim; if(ok){ state.quizScore++; state.quizStreak++; } else { state.quizStreak=0; } $('#quizProgress').textContent=`Soru ${state.quizIndex+1} / ${state.quizData.length} · Seri ${state.quizStreak} · Rekor ${state.quizBest}`; $('#nextQ').classList.remove('hidden'); }
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+<script id="mobile-web-pack-script">
+(function(){
+  const APP_NAME = "Turkiye Jeolojisi Dijital Ansiklopedisi";
+  const APP_DESC = "Turkiye jeolojisi icin mobil dijital ansiklopedi";
+  function ready(fn){document.readyState==="loading"?document.addEventListener("DOMContentLoaded",fn):fn();}
+  function findNav(){return document.querySelector(".sidebar, aside, .side-nav, .nav-panel, nav");}
+  function openMenu(){document.body.classList.add("mwp-menu-open");document.getElementById("mwpScrim")?.classList.add("show");}
+  function closeMenu(){document.body.classList.remove("mwp-menu-open");document.getElementById("mwpScrim")?.classList.remove("show");}
+  function scrollTop(){window.scrollTo({top:0,behavior:"smooth"});const main=document.querySelector(".main,.content,main"); if(main&&main.scrollTo) main.scrollTo({top:0,behavior:"smooth"});}
+  function goHome(){
+    const home=document.querySelector('[data-page="dashboard"],[href="#home"],[href="#dashboard"],.nav-btn,.tab,nav a');
+    if(home && typeof home.click==="function") home.click(); else scrollTop();
+  }
+  function trySearch(){
+    const input=document.querySelector('input[type="search"], input[placeholder*="Ara"], input[placeholder*="ara"], input[placeholder*="Search"], input[placeholder*="search"]');
+    if(input){input.focus(); input.scrollIntoView({block:"center",behavior:"smooth"});} else openMenu();
+  }
+  function install(){
+    if(document.getElementById("mwpTop")) return;
+    document.body.insertAdjacentHTML("afterbegin",
+      <div class="mwp-scrim" id="mwpScrim"></div>
+      <header class="mwp-top" id="mwpTop">
+        <div class="mwp-bar">
+          <button class="mwp-btn" type="button" id="mwpMenuBtn" aria-label="MenÃ¼yÃ¼ aÃ§">â˜°</button>
+          <div class="mwp-title"><b></b><span></span></div>
+          <button class="mwp-btn" type="button" id="mwpTopBtn" aria-label="YukarÄ± Ã§Ä±k">â†‘</button>
+        </div>
+      </header>
+      <nav class="mwp-bottom" aria-label="Mobil hÄ±zlÄ± menÃ¼">
+        <div class="mwp-bottom-inner">
+          <button type="button" id="mwpHome"><b>A</b>Ana</button>
+          <button type="button" id="mwpMenu"><b>M</b>MenÃ¼</button>
+          <button type="button" id="mwpSearch"><b>âŒ•</b>Ara</button>
+          <button type="button" id="mwpUp"><b>â†‘</b>YukarÄ±</button>
+        </div>
+      </nav>);
+    const nav=findNav();
+    if(nav && !nav.querySelector(".mwp-close")){
+      nav.insertAdjacentHTML("afterbegin",'<button class="mwp-btn mwp-close" type="button" aria-label="MenÃ¼yÃ¼ kapat">Ã—</button>');
+      nav.querySelector(".mwp-close").addEventListener("click",closeMenu);
+      nav.querySelectorAll("a,button,[data-page]").forEach(el=>el.addEventListener("click",()=>setTimeout(closeMenu,80)));
+    }
+    document.getElementById("mwpScrim").addEventListener("click",closeMenu);
+    document.getElementById("mwpMenuBtn").addEventListener("click",openMenu);
+    document.getElementById("mwpMenu").addEventListener("click",openMenu);
+    document.getElementById("mwpTopBtn").addEventListener("click",scrollTop);
+    document.getElementById("mwpUp").addEventListener("click",scrollTop);
+    document.getElementById("mwpHome").addEventListener("click",goHome);
+    document.getElementById("mwpSearch").addEventListener("click",trySearch);
+    const first=document.querySelector("main,.main,.content,.app,body");
+    if(first && !document.getElementById("mwpInstallNote")){
+      const note=document.createElement("div");
+      note.id="mwpInstallNote";
+      note.className="mwp-install-note";
+      note.innerHTML="<b>Mobil web sÃ¼rÃ¼mÃ¼ hazÄ±r:</b> Safari veya Chrome menÃ¼sÃ¼nden ana ekrana ekleyerek uygulama gibi kullanabilirsin.";
+      first.prepend(note);
+    }
+    if(location.protocol.startsWith("http") && "serviceWorker" in navigator){
+      navigator.serviceWorker.register("sw.js").catch(()=>{});
+    }
+  }
+  ready(install);
+  window.mwpOpenMenu=openMenu;
+  window.mwpCloseMenu=closeMenu;
+})();
+</script>
+</body>
+</html>
